@@ -1,16 +1,60 @@
-# React + Vite
+# SoftSkills Lab — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Plataforma de avaliação e desenvolvimento de soft skills. O usuário responde uma avaliação, recebe um diagnóstico das suas competências (Criatividade e Iniciativa, Resolução de Problemas Complexos, Pensamento Crítico e Inovação) e recebe recomendações de atividades práticas para evoluir.
 
-Currently, two official plugins are available:
+Este frontend é a interface web do projeto, construída como parte do sistema de recomendação persuasiva desenvolvido no âmbito do EMBRAPII Programa Capacitação 4.0 (FURG).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Stack
 
-## React Compiler
+- **React** + **Vite**
+- **React Router** — navegação entre telas
+- **Tailwind CSS v4** — estilização
+- **Recharts** *(planejado)* — gráfico radar de progresso nas competências
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Estrutura de pastas
 
-## Expanding the ESLint configuration
+```
+src/
+├── components/
+│   ├── layout/
+│   │   └── Header.jsx
+│   ├── home/
+│   │   └── CompetencyCard.jsx
+│   └── results/
+│       └── CompetencyBar.jsx
+├── pages/
+│   ├── Home.jsx          # Página inicial / apresentação
+│   ├── Assessment.jsx    # Avaliação (mock)
+│   └── Results.jsx       # Resultado da avaliação
+├── App.jsx               # Definição das rotas
+└── main.jsx               # Entry point + BrowserRouter
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Rotas implementadas
+
+| Rota           | Página     | Descrição                                  |
+|----------------|-----------|---------------------------------------------|
+| `/`            | Home       | Apresentação da plataforma e CTA inicial     |
+| `/avaliacao`   | Assessment | Fluxo de perguntas da avaliação (mock)       |
+| `/resultado`   | Results    | Diagnóstico das três competências avaliadas  |
+
+Próximas telas planejadas: Recomendações, Atividade/Desafio, Meu Progresso, Perfil do Usuário, Sobre/Como funciona.
+
+## Como rodar
+
+```bash
+npm install
+npm run dev
+```
+
+O projeto sobe em `http://localhost:5173`.
+
+## Fluxo de branches
+
+- `main` — versão estável
+- `dev` — integração das features
+- `feature/*` — desenvolvimento de cada tela/funcionalidade
+
+## Status
+
+🚧 Em desenvolvimento — protótipo de frontend baseado no mockup de 8 telas do SoftSkills Lab.
