@@ -1,8 +1,7 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { QUESTIONS } from '../data/questions';
 import { calculateResults, findFocusCompetency } from '../utils/scoreCalculator';
-
-const AssessmentContext = createContext(null);
+import { AssessmentContext } from './contextStore';
 const STORAGE_KEY = 'softskills-assessment';
 
 function loadFromStorage() {
@@ -88,10 +87,3 @@ export function AssessmentProvider({ children }) {
   );
 }
 
-export function useAssessment() {
-  const context = useContext(AssessmentContext);
-  if (!context) {
-    throw new Error('useAssessment precisa estar dentro de AssessmentProvider');
-  }
-  return context;
-}
