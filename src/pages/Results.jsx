@@ -1,7 +1,11 @@
 import { useNavigate } from 'react-router-dom';
-import Header from '../components/layout/Header';
 import CompetencyBar from '../components/results/CompetencyBar';
-import { useAssessment } from '../context/AssessmentContext';
+import { useAssessment } from '../hooks/useAssessment';
+import Button from '../components/common/Button';
+import Card from '../components/common/Card';
+import EmptyState from '../components/common/EmptyState';
+import PageWrapper from '../components/layout/PageWrapper';
+import Header from '../components/layout/Header';
 
 export default function Results() {
   const navigate = useNavigate();
@@ -13,20 +17,14 @@ export default function Results() {
     return (
       <div className="min-h-screen bg-white">
         <Header />
-        <main className="w-full max-w-md mx-auto px-5 py-8">
-          <h1 className="text-xl font-bold text-gray-900 mb-2">
-            Nenhuma avaliação encontrada
-          </h1>
-          <p className="text-gray-500 mb-6 text-sm">
-            Faça a avaliação para visualizar seu resultado.
-          </p>
-          <button
-            onClick={() => navigate('/avaliacao')}
-            className="w-full bg-purple-800 hover:bg-purple-900 text-white font-medium py-4 rounded-xl transition"
-          >
-            Iniciar avaliação →
-          </button>
-        </main>
+        <PageWrapper>
+          <EmptyState
+            title="Nenhuma avaliação encontrada"
+            description="Faça a avaliação para visualizar seu resultado."
+            actionLabel="Iniciar avaliação →"
+            onAction={() => navigate('/avaliacao')}
+          />
+        </PageWrapper>
       </div>
     );
   }
@@ -36,18 +34,17 @@ export default function Results() {
   return (
     <div className="min-h-screen bg-white">
       <Header />
-
-      <main className="w-full max-w-md mx-auto px-5 py-8">
+      <PageWrapper>
         <h1 className="text-xl font-bold text-gray-900 mb-1">Seu resultado</h1>
         <p className="text-gray-500 text-sm mb-6">
           Confira seu desempenho nas três competências.
         </p>
 
-        <div className="border border-gray-100 rounded-xl px-4 mb-6">
+        <Card className="px-4 mb-6">
           {results.map((r) => (
             <CompetencyBar key={r.id} {...r} />
           ))}
-        </div>
+        </Card>
 
         <div className="bg-amber-50 border border-amber-100 rounded-xl p-4 mb-6">
           <span className="text-amber-600 text-sm font-medium">⭐ Foco principal</span>
@@ -58,23 +55,22 @@ export default function Results() {
         </div>
 
         <div className="space-y-3">
-          <button
+          <Button
             onClick={() => navigate('/recomendacoes')}
-            className="w-full bg-purple-800 hover:bg-purple-900 text-white font-medium py-4 rounded-xl transition"
           >
             Ver recomendações →
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="secondary"
             onClick={() => {
               reset();
               navigate('/avaliacao');
             }}
-            className="w-full border border-gray-200 text-gray-600 font-medium py-3 rounded-xl transition"
           >
             Refazer
-          </button>
+          </Button>
         </div>
-      </main>
+      </PageWrapper>
     </div>
   );
 }

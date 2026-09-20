@@ -1,6 +1,8 @@
 import { useNavigate } from 'react-router-dom';
+import Button from '../components/common/Button';
+import PageWrapper from '../components/layout/PageWrapper';
 import Header from '../components/layout/Header';
-import { useAssessment } from '../context/AssessmentContext';
+import { useAssessment } from '../hooks/useAssessment';
 
 export default function Assessment() {
   const navigate = useNavigate();
@@ -35,8 +37,7 @@ export default function Assessment() {
   return (
     <div className="min-h-screen bg-white">
       <Header />
-
-      <main className="w-full max-w-md mx-auto px-5 py-8">
+      <PageWrapper>
         <div className="flex justify-between text-sm text-gray-500 mb-2">
           <span>Pergunta {currentIndex + 1} de {totalQuestions}</span>
           <span>{progress}%</span>
@@ -81,13 +82,12 @@ export default function Assessment() {
         </div>
 
         <div className="mt-8 space-y-3">
-          <button
+          <Button
             onClick={handleNext}
             disabled={!selectedOption}
-            className="w-full bg-purple-800 hover:bg-purple-900 disabled:bg-gray-300 disabled:cursor-not-allowed text-white py-4 rounded-xl font-medium transition"
           >
             {isLastQuestion ? 'Ver resultado →' : 'Próxima →'}
-          </button>
+          </Button>
           <button
             onClick={handleBack}
             className="w-full text-gray-500 py-2 text-sm font-medium"
@@ -95,7 +95,7 @@ export default function Assessment() {
             Voltar
           </button>
         </div>
-      </main>
+      </PageWrapper>
     </div>
   );
 }
