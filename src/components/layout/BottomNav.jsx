@@ -1,12 +1,12 @@
 import { NavLink } from 'react-router-dom';
-import { useAssessment } from '../../context/AssessmentContext';
+import { useAssessment } from '../../hooks/useAssessment';
 
-const tabs = [
+const items = [
   { to: '/', icon: '🏠', label: 'Início', requiresResult: false },
-  { to: '/avaliacao', icon: '📝', label: 'Avaliação', requiresResult: false },
-  { to: '/recomendacoes', icon: '🎯', label: 'Recomendações', requiresResult: true },
-  { to: '/progresso', icon: '📊', label: 'Progresso', requiresResult: true },
-  { to: '/perfil', icon: '👤', label: 'Perfil', requiresResult: false },
+  { to: '/avaliacao', icon: '📝', label: 'Avaliar', requiresResult: false },
+  { to: '/resultado', icon: '📊', label: 'Resultado', requiresResult: true },
+  { to: '/recomendacoes', icon: '🎯', label: 'Atividades', requiresResult: true },
+  { to: '/progresso', icon: '📈', label: 'Progresso', requiresResult: true },
 ];
 
 export default function BottomNav() {
@@ -14,37 +14,44 @@ export default function BottomNav() {
   const hasResult = Object.keys(answers).length > 0;
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 flex justify-between px-2 py-2 max-w-md mx-auto">
-      {tabs.map((tab) => {
-        const isLocked = tab.requiresResult && !hasResult;
+    <nav
+      aria-label="Navegação principal"
+      className="fixed bottom-0 inset-x-0 z-20 bg-white border-t border-slate-200 pb-[env(safe-area-inset-bottom)]"
+    >
+      <ul className="max-w-md mx-auto flex">
+        {items.map(({ to, label, icon, requiresResult }) => {
+          const locked = requiresResult && !hasResult;
+          const base = 'flex flex-col items-center gap-0.5 py-2 text-xs';
 
-        if (isLocked) {
+          if (locked) {
           return (
             <span
-              key={tab.to}
-              className="flex flex-col items-center gap-1 px-3 py-1 text-xs text-gray-300 cursor-not-allowed"
+              key={to}
+              aria-disabled="true"
+              className={`${base} flex-1 text-slate-300 cursor-not-allowed`}
             >
-              <span className="text-lg opacity-40">{tab.icon}</span>
-              {tab.label}
+              <span aria-hidden>{icon}</span>
+              {label}
             </span>
           );
-        }
+          }
 
-        return (
-          <NavLink
-            key={tab.to}
-            to={tab.to}
-            className={({ isActive }) =>
-              `flex flex-col items-center gap-1 px-3 py-1 text-xs ${
-                isActive ? 'text-purple-800 font-medium' : 'text-gray-400'
-              }`
-            }
-          >
-            <span className="text-lg">{tab.icon}</span>
-            {tab.label}
-          </NavLink>
-        );
-      })}
+          return (
+            <li key={to} className="flex-1">
+              <NavLink
+                to={to}
+                end={to === '/'}
+                className={({ isActive }) =>
+                  `${base} ${isActive ? 'text-indigo-600 font-semibold' : 'text-slate-500'}`
+                }
+              >
+                <span aria-hidden>{icon}</span>
+                {label}
+              </NavLink>
+            </li>
+          );
+        })}
+      </ul>
     </nav>
   );
 }
