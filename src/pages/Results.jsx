@@ -6,6 +6,7 @@ import Card from '../components/common/Card';
 import EmptyState from '../components/common/EmptyState';
 import PageWrapper from '../components/layout/PageWrapper';
 import Header from '../components/layout/Header';
+import CompetencyRadar from '../components/results/CompetencyRadar';
 
 export default function Results() {
   const navigate = useNavigate();
@@ -44,6 +45,11 @@ export default function Results() {
           {results.map((r) => (
             <CompetencyBar key={r.id} {...r} />
           ))}
+        </Card>
+
+        <Card className="mb-6">
+          <h2 className="font-semibold text-gray-900 mb-2">Mapa de competências</h2>
+          <CompetencyRadar results={results} />
         </Card>
 
         <div className="bg-amber-50 border border-amber-100 rounded-xl p-4 mb-6">
