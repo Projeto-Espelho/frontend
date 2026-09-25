@@ -9,7 +9,7 @@ Este frontend é a interface web do projeto, construída como parte do sistema d
 - **React** + **Vite**
 - **React Router** — navegação entre telas
 - **Tailwind CSS v4** — estilização
-- **Recharts** *(planejado)* — gráfico radar de progresso nas competências
+- **Recharts** — gráfico radar de desempenho nas competências
 
 ## Estrutura de pastas
 
@@ -21,11 +21,18 @@ src/
 │   ├── home/
 │   │   └── CompetencyCard.jsx
 │   └── results/
-│       └── CompetencyBar.jsx
+│       ├── CompetencyBar.jsx
+│       └── CompetencyRadar.jsx
 ├── pages/
 │   ├── Home.jsx          # Página inicial / apresentação
-│   ├── Assessment.jsx    # Avaliação (mock)
-│   └── Results.jsx       # Resultado da avaliação
+│   ├── Assessment.jsx    # Fluxo da avaliação
+│   ├── Results.jsx       # Resultado com barras e radar
+│   ├── Recommendations.jsx
+│   ├── Challenge.jsx
+│   ├── Progress.jsx
+│   ├── Profile.jsx
+│   ├── HowItWorks.jsx
+│   └── Login.jsx
 ├── App.jsx               # Definição das rotas
 └── main.jsx               # Entry point + BrowserRouter
 ```
@@ -35,10 +42,16 @@ src/
 | Rota           | Página     | Descrição                                  |
 |----------------|-----------|---------------------------------------------|
 | `/`            | Home       | Apresentação da plataforma e CTA inicial     |
-| `/avaliacao`   | Assessment | Fluxo de perguntas da avaliação (mock)       |
+| `/avaliacao`   | Assessment | Fluxo de perguntas da avaliação              |
 | `/resultado`   | Results    | Diagnóstico das três competências avaliadas  |
+| `/recomendacoes` | Recommendations | Atividades recomendadas                  |
+| `/desafio`     | Challenge  | Desafio prático de desenvolvimento           |
+| `/progresso`   | Progress   | Acompanhamento da evolução                   |
+| `/perfil`      | Profile    | Perfil do usuário                            |
+| `/como-funciona` | HowItWorks | Etapas da plataforma                       |
+| `/entrar`      | Login      | Tela de entrada                              |
 
-Próximas telas planejadas: Recomendações, Atividade/Desafio, Meu Progresso, Perfil do Usuário, Sobre/Como funciona.
+As telas usam dados locais enquanto a integração com o backend não está disponível.
 
 ## Como rodar
 
