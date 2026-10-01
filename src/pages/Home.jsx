@@ -4,6 +4,7 @@ import Button from '../components/common/Button';
 import PageWrapper from '../components/layout/PageWrapper';
 import { useNavigate } from 'react-router-dom';
 
+
 const competencies = [
   {
     icon: '💡',

@@ -1,12 +1,22 @@
 import { useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
 import Button from '../components/common/Button';
 import PageWrapper from '../components/layout/PageWrapper';
 import Header from '../components/layout/Header';
 import { useAssessment } from '../hooks/useAssessment';
+import { getActivities, getActivity } from '../services/activityService';
 
 export default function Assessment() {
+  useEffect(() => {
+    getActivities().then((data) => console.log('Atividades:', data));
+    getActivity(1).then((data) => console.log('Atividade 1:', data));
+    getActivity(999).catch((err) => console.log('Erro esperado:', err.message));
+  }, []);
+
   const navigate = useNavigate();
   const {
+    loading,
+    error,
     currentQuestion,
     currentIndex,
     totalQuestions,
@@ -32,6 +42,30 @@ export default function Assessment() {
     } else {
       goBack();
     }
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-white">
+        <Header />
+        <PageWrapper>
+          <p className="text-gray-500 text-sm">Carregando perguntas…</p>
+        </PageWrapper>
+      </div>
+    );
+  }
+
+  if (error || !currentQuestion) {
+    return (
+      <div className="min-h-screen bg-white">
+        <Header />
+        <PageWrapper>
+          <p className="text-red-600 text-sm">
+            Não foi possível carregar a avaliação. Tente novamente.
+          </p>
+        </PageWrapper>
+      </div>
+    );
   }
 
   return (
