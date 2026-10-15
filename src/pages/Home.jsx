@@ -2,8 +2,8 @@ import Header from '../components/layout/Header';
 import CompetencyCard from '../components/home/CompetencyCard';
 import Button from '../components/common/Button';
 import PageWrapper from '../components/layout/PageWrapper';
-import { useNavigate } from 'react-router-dom';
-
+import { Link, useNavigate } from 'react-router-dom';
+import { useAssessment } from '../hooks/useAssessment';
 
 const competencies = [
   {
@@ -27,7 +27,13 @@ const competencies = [
 ];
 
 export default function Home() {
+  const { answers, totalQuestions, reset } = useAssessment();
   const navigate = useNavigate();
+
+  function handleStart() {
+    if (Object.keys(answers).length >= totalQuestions) reset();
+    navigate('/avaliacao');
+  }
 
   return (
     <div className="min-h-screen bg-white">
@@ -44,14 +50,12 @@ export default function Home() {
           evolua com atividades práticas e desafiadoras.
         </p>
 
-        <Button
-          onClick={() => navigate('/avaliacao')}
-        >
+        <Button onClick={handleStart}>
           Iniciar avaliação →
         </Button>
 
         <p className="text-sm text-gray-500 mt-4 text-center">
-          Já tem conta? <a href="#" className="text-purple-800 font-medium">Entrar</a>
+          Já tem conta? <Link to="/login" className="text-purple-800 font-medium">Entrar</Link>
         </p>
 
         <section className="mt-12">

@@ -17,7 +17,7 @@ Este frontend é a interface web do projeto, construída como parte do sistema d
 src/
 ├── assets/                 # Imagens e assets estáticos
 ├── components/
-│   ├── common/             # Button, Card e EmptyState
+│   ├── common/             # Button, Card, EmptyState e FormField
 │   ├── layout/
 │   │   ├── BottomNav.jsx
 │   │   ├── Header.jsx
@@ -27,29 +27,28 @@ src/
 │   └── results/
 │       ├── CompetencyBar.jsx
 │       └── CompetencyRadar.jsx
-├── context/                # Estado global da avaliação
+├── context/                # Estado global (avaliação e sessão do usuário)
 ├── data/                   # Competências e perguntas
 ├── hooks/                  # Hooks de acesso à avaliação
 ├── pages/
-│   ├── Home.jsx          # Página inicial / apresentação
-│   ├── Assessment.jsx    # Fluxo da avaliação
-│   ├── Results.jsx       # Resultado com barras e radar
-│   ├── Recommendations.jsx
-│   ├── Challenge.jsx
-│   ├── Progress.jsx
-│   ├── Profile.jsx
-│   ├── HowItWorks.jsx
-│   └── Login.jsx
-├── services/               # Integrações de serviços
+│   ├── Home.jsx            # Página inicial / apresentação
+│   ├── Assessment.jsx      # Fluxo da avaliação
+│   ├── Results.jsx         # Resultado com barras e radar
+│   ├── Recommendations.jsx # Atividades recomendadas
+│   ├── Challenge.jsx       # Desafio prático
+│   ├── Progress.jsx        # Evolução do usuário
+│   ├── Profile.jsx         # Perfil
+│   ├── HowItWorks.jsx      # Etapas da plataforma
+│   ├── Login.jsx           # Entrada
+│   └── Register.jsx        # Cadastro
+├── services/               # Serviços mockados (autenticação, atividades)
 ├── utils/                  # Cálculo dos resultados
-├── App.jsx               # Definição das rotas
-└── main.jsx               # Entry point + BrowserRouter
+├── App.jsx                 # Definição das rotas
+└── main.jsx                # Entry point + BrowserRouter
 ```
 
 ## Rotas implementadas
 
-| Rota           | Página     | Descrição                                  |
-|----------------|-----------|---------------------------------------------|
 | Rota | Página | Descrição |
 |---|---|---|
 | `/` | Home | Apresentação da plataforma e CTA inicial |
@@ -60,9 +59,23 @@ src/
 | `/progresso` | Progress | Acompanhamento da evolução |
 | `/perfil` | Profile | Perfil do usuário |
 | `/como-funciona` | HowItWorks | Etapas da plataforma |
-| `/entrar` | Login | Tela de entrada |
+| `/login` e `/entrar` | Login | Entrada com e-mail e senha |
+| `/cadastro` | Register | Criação de conta |
 
-As telas usam dados locais enquanto a integração com o backend não está disponível.
+Por padrão, autenticação e demais serviços usam dados locais enquanto a integração com o backend não está disponível.
+
+### Autenticação
+
+O login funciona localmente por padrão, sem backend. Para acessar rapidamente, use:
+
+- **E-mail:** `demo@softskills.com`
+- **Senha:** `12345678`
+
+Contas criadas pela tela de cadastro também ficam salvas apenas no `localStorage` do navegador.
+
+Para usar a API de autenticação, configure `VITE_API_URL` e defina `VITE_MOCK_AUTH=false`.
+Quando `VITE_MOCK_AUTH` não for `false`, as credenciais e contas criadas ficam apenas no
+`localStorage` do navegador.
 
 ## Como rodar
 
@@ -79,6 +92,10 @@ O projeto sobe em `http://localhost:5173`.
 - `dev` — integração das features
 - `feature/*` — desenvolvimento de cada tela/funcionalidade
 
+## Acompanhamento de tarefas
+
+O andamento do front-end, com status e data de cada tarefa, está em [`SOFTSKILLS-LAB-FRONTEND.md`](./SOFTSKILLS-LAB-FRONTEND.md).
+
 ## Status
 
-🚧 Em desenvolvimento — protótipo frontend com 9 rotas implementadas, dados locais e sem integração com backend.
+🚧 Em desenvolvimento — protótipo frontend com 10 telas e 11 rotas implementadas, dados locais e sem integração com backend.

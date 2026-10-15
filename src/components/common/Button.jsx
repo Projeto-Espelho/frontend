@@ -1,6 +1,6 @@
 const variants = {
-  primary: 'bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-indigo-300',
-  secondary: 'bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-50',
+  primary: 'bg-purple-700 text-white hover:bg-purple-800 disabled:bg-purple-300',
+  secondary: 'bg-white text-purple-800 border border-purple-200 hover:bg-purple-50',
   ghost: 'bg-transparent text-slate-600 hover:bg-slate-100',
 };
 
