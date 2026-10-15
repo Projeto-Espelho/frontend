@@ -1,9 +1,26 @@
 import { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { getQuestions } from '../services/assessmentService';
 import { calculateResults, findFocusCompetency } from '../utils/scoreCalculator';
 import { AssessmentContext } from './contextStore';
 
 const STORAGE_KEY = 'softskills-assessment';
+
+function buildHappyPathAnswers(questions) {
+  return questions.reduce((acc, question) => {
+    const bestOption = question.options.reduce((best, option) => {
+      if (option.score > best.score) return option;
+      return best;
+    }, question.options[0]);
+
+    acc[question.id] = bestOption.id;
+    return acc;
+  }, {});
+}
+
+function isHappyPathDemo(search) {
+  return new URLSearchParams(search).get('demo') === 'happy';
+}
 
 function loadFromStorage() {
   try {
@@ -24,9 +41,11 @@ function saveToStorage(data) {
 }
 
 export function AssessmentProvider({ children }) {
+  const location = useLocation();
   const [questions, setQuestions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const demoMode = isHappyPathDemo(location.search);
 
   const [currentIndex, setCurrentIndex] = useState(() => {
     const saved = loadFromStorage();
@@ -60,6 +79,17 @@ export function AssessmentProvider({ children }) {
   useEffect(() => {
     saveToStorage({ currentIndex, answers });
   }, [currentIndex, answers]);
+
+  useEffect(() => {
+    if (!demoMode || !questions.length) return;
+
+    // Demo mode fills answers after the questions are loaded.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setAnswers((prev) => {
+      if (Object.keys(prev).length === questions.length) return prev;
+      return buildHappyPathAnswers(questions);
+    });
+  }, [demoMode, questions]);
 
   const currentQuestion = questions[currentIndex];
   const totalQuestions = questions.length;

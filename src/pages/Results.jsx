@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import CompetencyBar from '../components/results/CompetencyBar';
 import { useAssessment } from '../hooks/useAssessment';
 import Button from '../components/common/Button';
@@ -10,7 +10,9 @@ import CompetencyRadar from '../components/results/CompetencyRadar';
 
 export default function Results() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { getResults, answers, reset } = useAssessment();
+  const isDemoMode = new URLSearchParams(location.search).get('demo') === 'happy';
 
   const hasAnswers = Object.keys(answers).length > 0;
 
@@ -36,6 +38,15 @@ export default function Results() {
     <div className="min-h-screen bg-white">
       <Header />
       <PageWrapper>
+        {isDemoMode && (
+          <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
+            <p className="font-semibold">Caminho feliz de demonstração</p>
+            <p className="mt-1 text-xs text-emerald-700">
+              Fluxo simulado para apresentar o resultado completo da avaliação.
+            </p>
+          </div>
+        )}
+
         <h1 className="text-xl font-bold text-gray-900 mb-1">Seu resultado</h1>
         <p className="text-gray-500 text-sm mb-6">
           Confira seu desempenho nas três competências.

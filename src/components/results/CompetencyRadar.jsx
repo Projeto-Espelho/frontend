@@ -1,37 +1,40 @@
 import {
-  PolarAngleAxis,
-  PolarGrid,
-  PolarRadiusAxis,
   Radar,
   RadarChart,
+  PolarGrid,
+  PolarAngleAxis,
+  PolarRadiusAxis,
   ResponsiveContainer,
 } from 'recharts';
 
+// Rótulos curtos pra não cortarem em tela de celular
+const SHORT_LABELS = {
+  criatividade: 'Criatividade',
+  resolucao: 'Resolução de problemas',
+  critico: 'Pensamento crítico',
+};
+
 export default function CompetencyRadar({ results }) {
-  const data = results.map(({ title, percent }) => ({
-    subject: {
-      'Criatividade, Originalidade e Iniciativa': 'Criatividade',
-      'Resolução de Problemas Complexos': 'Problemas',
-      'Pensamento Crítico e Inovação': 'Pensamento Crítico',
-    }[title] || title,
-    score: percent,
-    fullMark: 100,
+  const data = results.map((r) => ({
+    subject: SHORT_LABELS[r.id] ?? r.title,
+    value: r.percent,
   }));
 
   return (
-    <ResponsiveContainer width="100%" height={280}>
-      <RadarChart data={data} cx="50%" cy="50%" outerRadius="68%">
-        <PolarGrid stroke="#e2e8f0" />
-        <PolarAngleAxis dataKey="subject" tick={{ fill: '#475569', fontSize: 11 }} />
-        <PolarRadiusAxis angle={90} domain={[0, 100]} tick={{ fill: '#94a3b8', fontSize: 10 }} />
-        <Radar
-          name="Desempenho"
-          dataKey="score"
-          stroke="#7e22ce"
-          fill="#a855f7"
-          fillOpacity={0.28}
-        />
-      </RadarChart>
-    </ResponsiveContainer>
+    <div className="w-full h-64">
+      <ResponsiveContainer width="100%" height="100%">
+        <RadarChart data={data} outerRadius="65%">
+          <PolarGrid />
+          <PolarAngleAxis dataKey="subject" tick={{ fontSize: 11, fill: '#4b5563' }} />
+          <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
+          <Radar
+            dataKey="value"
+            stroke="#6b21a8"
+            fill="#6b21a8"
+            fillOpacity={0.3}
+          />
+        </RadarChart>
+      </ResponsiveContainer>
+    </div>
   );
 }
