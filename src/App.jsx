@@ -1,8 +1,9 @@
 import { lazy, Suspense } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Navigate, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { AssessmentProvider } from './context/AssessmentContext';
 import BottomNav from './components/layout/BottomNav';
+import ProtectedRoute from './components/common/ProtectedRoute';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -31,15 +32,17 @@ function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/login" element={<Login />} />
-            <Route path="/entrar" element={<Login />} />
+            <Route path="/entrar" element={<Navigate to="/login" replace />} />
             <Route path="/cadastro" element={<Register />} />
-            <Route path="/avaliacao" element={<Assessment />} />
-            <Route path="/resultado" element={<Results />} />
-            <Route path="/recomendacoes" element={<Recommendations />} />
-            <Route path="/desafio" element={<Challenge />} />
-            <Route path="/progresso" element={<Progress />} />
-            <Route path="/perfil" element={<Profile />} />
             <Route path="/como-funciona" element={<HowItWorks />} />
+            <Route element={<ProtectedRoute />}>
+              <Route path="/avaliacao" element={<Assessment />} />
+              <Route path="/resultado" element={<Results />} />
+              <Route path="/recomendacoes" element={<Recommendations />} />
+              <Route path="/desafio/:id" element={<Challenge />} />
+              <Route path="/progresso" element={<Progress />} />
+              <Route path="/perfil" element={<Profile />} />
+            </Route>
           </Routes>
         </Suspense>
         <BottomNav />

@@ -38,7 +38,7 @@ export default function Register() {
   return (
     <div className="min-h-screen bg-white">
       <Header />
-      <main className="w-full max-w-md mx-auto px-5 py-8 pb-24">
+      <main className="w-full max-w-3xl mx-auto px-8 py-8 pb-24">
         <h1 className="text-xl font-bold text-gray-900 mb-1">Criar conta</h1>
         <p className="text-sm text-gray-500 mb-6">Cadastre-se para começar sua avaliação.</p>
 

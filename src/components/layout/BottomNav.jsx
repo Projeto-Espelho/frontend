@@ -1,5 +1,7 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { useAssessment } from '../../hooks/useAssessment';
+
+const HIDDEN_ON = ['/login', '/cadastro', '/entrar'];
 
 const items = [
   { to: '/', icon: '🏠', label: 'Início', requiresResult: false },
@@ -11,6 +13,10 @@ const items = [
 
 export default function BottomNav() {
   const { answers } = useAssessment();
+  const { pathname } = useLocation();
+
+  if (HIDDEN_ON.includes(pathname)) return null;
+
   const hasResult = Object.keys(answers).length > 0;
 
   return (
@@ -24,16 +30,17 @@ export default function BottomNav() {
           const base = 'flex flex-col items-center gap-0.5 py-2 text-xs';
 
           if (locked) {
-          return (
-            <span
-              key={to}
-              aria-disabled="true"
-              className={`${base} flex-1 text-slate-300 cursor-not-allowed`}
-            >
-              <span aria-hidden>{icon}</span>
-              {label}
-            </span>
-          );
+            return (
+              <li key={to} className="flex-1">
+                <span
+                  aria-disabled="true"
+                  className={`${base} text-slate-300 cursor-not-allowed`}
+                >
+                  <span aria-hidden>{icon}</span>
+                  {label}
+                </span>
+              </li>
+            );
           }
 
           return (
@@ -42,7 +49,7 @@ export default function BottomNav() {
                 to={to}
                 end={to === '/'}
                 className={({ isActive }) =>
-                  `${base} ${isActive ? 'text-indigo-600 font-semibold' : 'text-slate-500'}`
+                  `${base} ${isActive ? 'text-purple-700 font-semibold' : 'text-slate-500'}`
                 }
               >
                 <span aria-hidden>{icon}</span>
