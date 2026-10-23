@@ -15,7 +15,7 @@ Arquivo de acompanhamento do que foi feito e do que falta no frontend.
 |---|---|---|---|---|
 | T01 | Setup do projeto (React, Vite, React Router, Tailwind v4) | ✅ | 04/10/2026 | |
 | T02 | Tela Home | ✅ | 04/10/2026 | |
-| T03 | Questionário dinâmico com barra de progresso e bloqueio sem resposta | ✅ | 04/10/2026 | Perguntas provisórias (ver T10) |
+| T03 | Questionário dinâmico com barra de progresso e bloqueio sem resposta | ✅ | 04/10/2026 | 24 itens situacionais em quatro seções neutras |
 | T04 | Tela de Resultado (nível por competência + foco principal + estado vazio + refazer) | ✅ | 04/10/2026 | Cálculo local, temporário |
 | T05 | `AssessmentContext` com autosave no localStorage | ✅ | 04/10/2026 | |
 | T06 | Ajuste mobile-first (container, botões largos, BottomNav com itens bloqueados) | ✅ | 04/10/2026 | |
@@ -33,7 +33,7 @@ Arquivo de acompanhamento do que foi feito e do que falta no frontend.
 
 | ID | Tarefa | Status | Atualizada em | Observação |
 |---|---|---|---|---|
-| T10 | Completar o banco de perguntas | 🔄 | 12/10/2026 | Conferir quantas perguntas existem hoje. Depende do instrumento oficial (card bloqueado no Trello) |
+| T10 | Completar o banco de perguntas | ✅ | 23/10/2026 | 24 itens em escala Likert 1–5, derivados de três fatores do IPIP e preparados para expansão ao banco de 50 itens |
 | T13 | Proteger rotas (redirecionar para `/login`) e esconder BottomNav em login/cadastro | ✅ | 13/10/2026 | `ProtectedRoute` protege as rotas autenticadas; `BottomNav` oculto em login/cadastro |
 | T14 | Atualizar cards no Trello (03, 07, 09, 11, 14, 15, 17) | 🔄 | 12/10/2026 | Cards `[Mobile]` criados; faltam marcar itens de interface nos cards numerados |
 
@@ -49,7 +49,7 @@ Arquivo de acompanhamento do que foi feito e do que falta no frontend.
 | T22 | Desafio: campo de reflexão curta ao concluir | ✅ | 13/10/2026 | Reflexão obrigatória de 10 a 280 caracteres |
 | T23 | Feedback de dificuldade (fácil/ok/difícil) + reforço + próxima atividade sugerida | ✅ | 13/10/2026 | Feedback, reforço contextual e próxima atividade sugerida após conclusão |
 | T24 | Progresso: radar, meta semanal, sequência e linha do tempo de evolução | ✅ | 13/10/2026 | Dados reais via `softskills-completed` no localStorage |
-| T25 | Home como painel pessoal para quem já tem resultado | ⬜ | 04/10/2026 | |
+| T25 | Home como painel pessoal para quem já tem resultado | ✅ | 16/10/2026 | Exibe foco, desempenho, atividades e atalhos para resultado, recomendações e progresso |
 | T27 | Lembretes e estímulos (aviso dentro do app) | ⬜ | 12/10/2026 | Corresponde ao CARD 18 |
 
 ---
@@ -58,10 +58,10 @@ Arquivo de acompanhamento do que foi feito e do que falta no frontend.
 
 | ID | Tarefa | Status | Atualizada em | Observação |
 |---|---|---|---|---|
-| T30 | Documento de contrato JSON (login, perguntas, resultado, recomendações, erros) | ⬜ | 04/10/2026 | Levar para o Davi confirmar |
+| T30 | Documento de contrato JSON (login, perguntas, resultado, recomendações, erros) | 🔄 | 16/10/2026 | Rascunho em `contrato-api-softskills.md`; aguardando confirmação do Davi |
 | T31 | Completar `services/` com assinaturas iguais às da API | 🔄 | 12/10/2026 | Já existem `authService` e `activityService` (mock); faltam avaliação, recomendação e progresso |
 | T32 | Refatorar contextos para consumir `services/` | ⬜ | 04/10/2026 | |
-| T33 | Estados de loading e erro padronizados em todas as telas | 🔄 | 12/10/2026 | Já existem na Avaliação; replicar nas demais |
+| T33 | Estados de loading e erro padronizados em todas as telas | ✅ | 16/10/2026 | Componentes reutilizáveis aplicados à Avaliação e ao Resultado |
 | T34 | Renomear "competência" para "dimensão" (alinhar com o backend) | ⬜ | 04/10/2026 | Decidir junto com a lista oficial de competências |
 | T35 | Configurar `api.js` (Axios, `VITE_API_URL`, token no header) | ⏸️ | 04/10/2026 | Depende do JWT do backend |
 | T36 | Integrar cadastro e login com a API | ⏸️ | 04/10/2026 | Card: [Mobile] Integrar cadastro e login com API |
@@ -109,3 +109,4 @@ Dark mode, compartilhamento em redes sociais, exportação em PDF, badges e conf
 | 13/10/2026 | T24 concluída: Progresso com radar, meta semanal, sequência e linha do tempo; atividades concluídas persistidas no localStorage |
 | 15/10/2026 | Fluxo de autenticação preparado para mock ou API; rotas protegidas; cadastro, login e documentação atualizados |
 | 15/10/2026 | Perguntas ampliadas; desafio com checklist, temporizador, reflexão e dificuldade; recomendações e progresso com persistência local |
+| 16/10/2026 | T25 concluída: Home transformada em painel para quem já tem resultado; T33 concluída: estados de loading e erro padronizados em Avaliação e Resultado |

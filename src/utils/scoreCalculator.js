@@ -1,7 +1,8 @@
 import { COMPETENCIES, LEVELS } from '../data/competencies';
 import { QUESTIONS } from '../data/questions';
 
-const MAX_SCORE = 3;
+const MIN_SCORE = 1;
+const MAX_SCORE = 5;
 
 export function calculateResults(answers) {
   const totals = {};
@@ -12,18 +13,28 @@ export function calculateResults(answers) {
 
   QUESTIONS.forEach((question) => {
     const selectedId = answers[question.id];
-    const bucket = totals[question.competency];
+    const bucket = totals[question.factor];
     bucket.possible += MAX_SCORE;
 
     if (selectedId) {
       const option = question.options.find((o) => o.id === selectedId);
-      bucket.earned += option ? option.score : 0;
+      if (option) {
+        const score = question.reverse
+          ? MAX_SCORE + MIN_SCORE - option.score
+          : option.score;
+        bucket.earned += score;
+      }
     }
   });
 
   return Object.keys(totals).map((key) => {
     const { earned, possible } = totals[key];
-    const percent = possible > 0 ? Math.round((earned / possible) * 100) : 0;
+    const minimum = possible / MAX_SCORE;
+    const range = possible - minimum;
+    const rawPercent = range > 0
+      ? Math.round(((earned - minimum) / range) * 100)
+      : 0;
+    const percent = Math.min(100, Math.max(0, rawPercent));
     const level = [...LEVELS].reverse().find((l) => percent >= l.min);
 
     return {

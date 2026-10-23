@@ -56,6 +56,10 @@ export function AssessmentProvider({ children }) {
     const saved = loadFromStorage();
     return saved?.answers ?? {};
   });
+  const [completed, setCompleted] = useState(() => {
+    const saved = loadFromStorage();
+    return saved?.completed ?? false;
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -77,8 +81,8 @@ export function AssessmentProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    saveToStorage({ currentIndex, answers });
-  }, [currentIndex, answers]);
+    saveToStorage({ currentIndex, answers, completed });
+  }, [currentIndex, answers, completed]);
 
   useEffect(() => {
     if (!demoMode || !questions.length) return;
@@ -113,7 +117,12 @@ export function AssessmentProvider({ children }) {
   function reset() {
     setCurrentIndex(0);
     setAnswers({});
+    setCompleted(false);
     localStorage.removeItem(STORAGE_KEY);
+  }
+
+  function markCompleted() {
+    setCompleted(true);
   }
 
   function getResults() {
@@ -132,11 +141,13 @@ export function AssessmentProvider({ children }) {
         progress,
         isLastQuestion,
         answers,
+        completed,
         selectedOption: answers[currentQuestion?.id] ?? null,
         selectAnswer,
         goNext,
         goBack,
         reset,
+        markCompleted,
         getResults,
       }}
     >

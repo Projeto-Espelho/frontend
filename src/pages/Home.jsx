@@ -4,31 +4,39 @@ import Button from '../components/common/Button';
 import PageWrapper from '../components/layout/PageWrapper';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAssessment } from '../hooks/useAssessment';
+import { useMemo } from 'react';
+import Card from '../components/common/Card';
+import { loadCompleted, computeStats } from '../utils/completedActivities';
+import { COMPETENCIES } from '../data/competencies';
 
 const competencies = [
   {
-    icon: '💡',
-    title: 'Criatividade, Originalidade e Iniciativa',
-    description: 'Gere ideias novas, tome iniciativas e transforme oportunidades em ações.',
-    bgColor: 'bg-yellow-50',
-  },
-  {
-    icon: '🧩',
-    title: 'Resolução de Problemas Complexos',
-    description: 'Analise desafios e encontre soluções eficazes e sustentáveis.',
+    icon: '✅',
+    title: 'Conscienciosidade',
+    description: 'Organização, persistência, autodisciplina e confiabilidade.',
     bgColor: 'bg-blue-50',
   },
   {
-    icon: '🧠',
-    title: 'Pensamento Crítico e Inovação',
-    description: 'Questione, analise informações e proponha melhorias com base em evidências.',
+    icon: '💬',
+    title: 'Extroversão',
+    description: 'Comunicação, iniciativa social, energia e assertividade.',
+    bgColor: 'bg-yellow-50',
+  },
+  {
+    icon: '🌿',
+    title: 'Neuroticismo',
+    description: 'Sensibilidade ao estresse, preocupação e estabilidade emocional.',
     bgColor: 'bg-purple-50',
   },
 ];
 
 export default function Home() {
-  const { answers, totalQuestions, reset } = useAssessment();
+  const { answers, totalQuestions, completed, reset, getResults } = useAssessment();
   const navigate = useNavigate();
+  const hasResult = completed && totalQuestions > 0 && Object.keys(answers).length >= totalQuestions;
+  const results = hasResult ? getResults().results : [];
+  const focus = hasResult ? getResults().focus : null;
+  const stats = useMemo(() => computeStats(loadCompleted()), []);
 
   function handleStart() {
     if (Object.keys(answers).length >= totalQuestions) reset();
@@ -39,24 +47,83 @@ export default function Home() {
     <div className="min-h-screen bg-white">
       <Header />
       <PageWrapper>
-        <h1 className="text-3xl font-bold text-gray-900 leading-tight mb-4">
-          Desenvolva suas <span className="text-purple-800">soft skills.</span>
-          <br />
-          Transforme seu futuro.
-        </h1>
+        {hasResult ? (
+          <>
+            <h1 className="text-3xl font-bold text-gray-900 leading-tight mb-2">
+              Olá! Este é o seu painel.
+            </h1>
+            <p className="text-gray-600 mb-6">
+              Continue desenvolvendo suas competências no seu ritmo.
+            </p>
 
-        <p className="text-gray-600 mb-6">
-          Avalie suas competências, receba recomendações personalizadas e
-          evolua com atividades práticas e desafiadoras.
-        </p>
+            <Card className="border-purple-100 bg-purple-50">
+              <p className="text-sm font-medium text-purple-700">Seu foco principal</p>
+              <h2 className="mt-1 font-bold text-gray-900">{focus.title}</h2>
+              <p className="mt-1 text-sm text-gray-600">
+                Veja seu resultado completo e acompanhe as próximas recomendações.
+              </p>
+              <Button className="mt-4" onClick={() => navigate('/resultado')}>
+                Ver meu resultado →
+              </Button>
+            </Card>
 
-        <Button onClick={handleStart}>
-          Iniciar avaliação →
-        </Button>
+            <div className="grid grid-cols-2 gap-3 mt-4">
+              <div className="rounded-xl bg-gray-50 p-4">
+                <b className="text-lg text-gray-900">{stats.thisWeek}</b>
+                <p className="text-xs text-gray-500 mt-1">Atividades esta semana</p>
+              </div>
+              <div className="rounded-xl bg-gray-50 p-4">
+                <b className="text-lg text-gray-900">{stats.streak}</b>
+                <p className="text-xs text-gray-500 mt-1">Dias de sequência</p>
+              </div>
+            </div>
 
-        <p className="text-sm text-gray-500 mt-4 text-center">
-          Já tem conta? <Link to="/login" className="text-purple-800 font-medium">Entrar</Link>
-        </p>
+            <div className="mt-6 space-y-3">
+              <Button variant="secondary" onClick={() => navigate('/recomendacoes')}>
+                Ver próxima atividade
+              </Button>
+              <Button variant="ghost" onClick={() => navigate('/progresso')}>
+                Acompanhar meu progresso
+              </Button>
+            </div>
+
+            <section className="mt-10">
+              <h2 className="text-sm font-medium text-gray-500 mb-4">Suas competências</h2>
+              <div className="space-y-3">
+                {results.map((result) => (
+                  <div key={result.id} className="rounded-xl border border-gray-200 p-4">
+                    <div className="flex justify-between gap-3 text-sm">
+                      <span className="text-gray-700">{result.title ?? COMPETENCIES[result.id]?.title}</span>
+                      <span className="font-semibold text-gray-900">{result.percent}%</span>
+                    </div>
+                    <div className="mt-2 h-2 rounded-full bg-gray-100">
+                      <div className="h-2 rounded-full bg-purple-600" style={{ width: `${result.percent}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </>
+        ) : (
+          <>
+            <h1 className="text-3xl font-bold text-gray-900 leading-tight mb-4">
+              Desenvolva suas <span className="text-purple-800">soft skills.</span>
+              <br />
+              Transforme seu futuro.
+            </h1>
+
+            <p className="text-gray-600 mb-6">
+              Avalie suas competências, receba recomendações personalizadas e
+              evolua com atividades práticas e desafiadoras.
+            </p>
+
+            <Button onClick={handleStart}>Iniciar avaliação →</Button>
+
+            <p className="text-sm text-gray-500 mt-4 text-center">
+              Já tem conta? <Link to="/login" className="text-purple-800 font-medium">Entrar</Link>
+            </p>
+          </>
+        )}
 
         <section className="mt-12">
           <h2 className="text-sm font-medium text-gray-500 mb-4">

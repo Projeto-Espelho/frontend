@@ -5,6 +5,8 @@ import PageWrapper from '../components/layout/PageWrapper';
 import Header from '../components/layout/Header';
 import { useAssessment } from '../hooks/useAssessment';
 import { getActivities, getActivity } from '../services/activityService';
+import LoadingState from '../components/common/LoadingState';
+import ErrorState from '../components/common/ErrorState';
 
 export default function Assessment() {
   useEffect(() => {
@@ -23,6 +25,7 @@ export default function Assessment() {
     progress,
     isLastQuestion,
     selectedOption,
+    markCompleted,
     selectAnswer,
     goNext,
     goBack,
@@ -30,6 +33,7 @@ export default function Assessment() {
 
   function handleNext() {
     if (isLastQuestion) {
+      markCompleted();
       navigate('/resultado');
     } else {
       goNext();
@@ -49,7 +53,7 @@ export default function Assessment() {
       <div className="min-h-screen bg-white">
         <Header />
         <PageWrapper>
-          <p className="text-gray-500 text-sm">Carregando perguntas…</p>
+          <LoadingState message="Carregando perguntas..." />
         </PageWrapper>
       </div>
     );
@@ -60,9 +64,11 @@ export default function Assessment() {
       <div className="min-h-screen bg-white">
         <Header />
         <PageWrapper>
-          <p className="text-red-600 text-sm">
-            Não foi possível carregar a avaliação. Tente novamente.
-          </p>
+          <ErrorState
+            title="Não foi possível carregar a avaliação"
+            description="Tente novamente em instantes."
+            onRetry={() => window.location.reload()}
+          />
         </PageWrapper>
       </div>
     );

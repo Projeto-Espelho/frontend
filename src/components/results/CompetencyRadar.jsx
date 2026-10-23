@@ -9,9 +9,9 @@ import {
 
 // Rótulos curtos pra não cortarem em tela de celular
 const SHORT_LABELS = {
-  criatividade: 'Criatividade',
-  resolucao: 'Resolução de problemas',
-  critico: 'Pensamento crítico',
+  conscienciosidade: 'Conscienciosidade',
+  extroversao: 'Extroversão',
+  neuroticismo: 'Neuroticismo',
 };
 
 export default function CompetencyRadar({ results }) {

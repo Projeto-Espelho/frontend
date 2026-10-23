@@ -7,12 +7,40 @@ import EmptyState from '../components/common/EmptyState';
 import PageWrapper from '../components/layout/PageWrapper';
 import Header from '../components/layout/Header';
 import CompetencyRadar from '../components/results/CompetencyRadar';
+import LoadingState from '../components/common/LoadingState';
+import ErrorState from '../components/common/ErrorState';
 
 export default function Results() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { getResults, answers, reset } = useAssessment();
+  const { getResults, answers, reset, loading, error } = useAssessment();
   const isDemoMode = new URLSearchParams(location.search).get('demo') === 'happy';
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-white">
+        <Header />
+        <PageWrapper>
+          <LoadingState message="Carregando resultado..." />
+        </PageWrapper>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-white">
+        <Header />
+        <PageWrapper>
+          <ErrorState
+            title="Não foi possível carregar o resultado"
+            description="Tente novamente em instantes."
+            onRetry={() => window.location.reload()}
+          />
+        </PageWrapper>
+      </div>
+    );
+  }
 
   const hasAnswers = Object.keys(answers).length > 0;
 
