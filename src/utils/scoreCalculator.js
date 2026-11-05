@@ -3,6 +3,7 @@ import { QUESTIONS } from '../data/questions';
 
 const MIN_SCORE = 1;
 const MAX_SCORE = 5;
+export const INVERTED_FACTORS = ['neuroticismo'];
 
 export function calculateResults(answers) {
   const totals = {};
@@ -34,7 +35,10 @@ export function calculateResults(answers) {
     const rawPercent = range > 0
       ? Math.round(((earned - minimum) / range) * 100)
       : 0;
-    const percent = Math.min(100, Math.max(0, rawPercent));
+    const clamped = Math.min(100, Math.max(0, rawPercent));
+    // Neuroticismo alto é o lado negativo do fator: invertemos para que, em todas as
+    // barras, quanto maior o percentual, melhor (estabilidade emocional).
+    const percent = INVERTED_FACTORS.includes(key) ? 100 - clamped : clamped;
     const level = [...LEVELS].reverse().find((l) => percent >= l.min);
 
     return {

@@ -1,16 +1,25 @@
 import { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { getQuestions } from '../services/assessmentService';
-import { calculateResults, findFocusCompetency } from '../utils/scoreCalculator';
+import {
+  calculateResults,
+  findFocusCompetency,
+  INVERTED_FACTORS,
+} from '../utils/scoreCalculator';
 import { AssessmentContext } from './contextStore';
 
 const STORAGE_KEY = 'softskills-assessment';
+// Mude este valor sempre que as perguntas mudarem: respostas salvas de outra versão são descartadas.
+const INSTRUMENT_VERSION = 'ipip-pdf-24-v1';
 
+// Escolhe, em cada pergunta, a opção que dá o melhor resultado final
+// (considerando itens reversos e fatores invertidos).
 function buildHappyPathAnswers(questions) {
   return questions.reduce((acc, question) => {
+    const wantsLowRaw = Boolean(question.reverse) !== INVERTED_FACTORS.includes(question.factor);
     const bestOption = question.options.reduce((best, option) => {
-      if (option.score > best.score) return option;
-      return best;
+      const better = wantsLowRaw ? option.score < best.score : option.score > best.score;
+      return better ? option : best;
     }, question.options[0]);
 
     acc[question.id] = bestOption.id;
@@ -26,7 +35,8 @@ function loadFromStorage() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
-    return JSON.parse(raw);
+    const saved = JSON.parse(raw);
+    return saved?.version === INSTRUMENT_VERSION ? saved : null;
   } catch {
     return null;
   }
@@ -81,7 +91,7 @@ export function AssessmentProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    saveToStorage({ currentIndex, answers, completed });
+    saveToStorage({ version: INSTRUMENT_VERSION, currentIndex, answers, completed });
   }, [currentIndex, answers, completed]);
 
   useEffect(() => {

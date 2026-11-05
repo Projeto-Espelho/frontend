@@ -13,7 +13,7 @@ import ErrorState from '../components/common/ErrorState';
 export default function Results() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { getResults, answers, reset, loading, error } = useAssessment();
+  const { getResults, answers, totalQuestions, loading, error } = useAssessment();
   const isDemoMode = new URLSearchParams(location.search).get('demo') === 'happy';
 
   if (loading) {
@@ -42,17 +42,23 @@ export default function Results() {
     );
   }
 
-  const hasAnswers = Object.keys(answers).length > 0;
+  const answeredCount = Object.keys(answers).length;
+  const isComplete = totalQuestions > 0 && answeredCount >= totalQuestions;
 
-  if (!hasAnswers) {
+  if (!isComplete) {
+    const inProgress = answeredCount > 0;
     return (
       <div className="min-h-screen bg-white">
         <Header />
         <PageWrapper>
           <EmptyState
-            title="Nenhuma avaliação encontrada"
-            description="Faça a avaliação para visualizar seu resultado."
-            actionLabel="Iniciar avaliação →"
+            title={inProgress ? 'Avaliação incompleta' : 'Nenhuma avaliação encontrada'}
+            description={
+              inProgress
+                ? `Você respondeu ${answeredCount} de ${totalQuestions} perguntas. Termine para ver seu resultado.`
+                : 'Faça a avaliação para visualizar seu resultado.'
+            }
+            actionLabel={inProgress ? 'Continuar avaliação →' : 'Iniciar avaliação →'}
             onAction={() => navigate('/avaliacao')}
           />
         </PageWrapper>
@@ -77,7 +83,7 @@ export default function Results() {
 
         <h1 className="text-xl font-bold text-gray-900 mb-1">Seu resultado</h1>
         <p className="text-gray-500 text-sm mb-6">
-          Confira seu desempenho nas três competências.
+          Confira seu desempenho em cada competência.
         </p>
 
         <Card className="px-4 mb-6">
@@ -92,7 +98,7 @@ export default function Results() {
         </Card>
 
         <div className="bg-amber-50 border border-amber-100 rounded-xl p-4 mb-6">
-          <span className="text-amber-600 text-sm font-medium">⭐ Foco principal</span>
+          <span className="text-amber-700 text-sm font-medium">⭐ Foco principal</span>
           <h3 className="font-semibold text-gray-900 mt-1 text-sm">{focus.title}</h3>
           <p className="text-xs text-gray-600 mt-1">
             Esta competência apresenta maior oportunidade de desenvolvimento no momento.
@@ -104,15 +110,6 @@ export default function Results() {
             onClick={() => navigate('/recomendacoes')}
           >
             Ver recomendações →
-          </Button>
-          <Button
-            variant="secondary"
-            onClick={() => {
-              reset();
-              navigate('/avaliacao');
-            }}
-          >
-            Refazer
           </Button>
         </div>
       </PageWrapper>

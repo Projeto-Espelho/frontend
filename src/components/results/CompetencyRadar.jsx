@@ -11,7 +11,7 @@ import {
 const SHORT_LABELS = {
   conscienciosidade: 'Conscienciosidade',
   extroversao: 'Extroversão',
-  neuroticismo: 'Neuroticismo',
+  neuroticismo: 'Estab. emocional',
 };
 
 export default function CompetencyRadar({ results }) {

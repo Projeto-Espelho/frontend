@@ -17,11 +17,11 @@ export const COMPETENCIES = {
   },
   neuroticismo: {
     id: 'neuroticismo',
-    title: 'Neuroticismo',
+    title: 'Estabilidade emocional',
     icon: '🌿',
     iconBg: 'bg-purple-50',
     barColor: 'bg-purple-400',
-    description: 'Sensibilidade ao estresse, preocupação e estabilidade emocional.',
+    description: 'Calma sob pressão, controle do estresse e equilíbrio do humor (inverso de Neuroticismo).',
   },
 };
 
