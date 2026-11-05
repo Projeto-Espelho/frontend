@@ -48,7 +48,7 @@ export default function Register() {
           <FormField label="Senha" name="password" type="password" value={form.password} onChange={handleChange} error={errors.password} />
           <FormField label="Confirmar senha" name="confirmPassword" type="password" value={form.confirmPassword} onChange={handleChange} error={errors.confirmPassword} />
 
-          {submitError && <p className="text-sm text-red-500">{submitError}</p>}
+          {submitError && <p role="alert" className="text-sm text-red-600">{submitError}</p>}
 
           <button
             type="submit"

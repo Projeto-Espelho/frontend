@@ -5,19 +5,22 @@ const HIDDEN_ON = ['/login', '/cadastro', '/entrar'];
 
 const items = [
   { to: '/', icon: '🏠', label: 'Início', requiresResult: false },
-  { to: '/avaliacao', icon: '📝', label: 'Avaliar', requiresResult: false },
+  { to: '/avaliacao', icon: '📝', label: 'Avaliar', requiresResult: false, hideWhenComplete: true },
   { to: '/resultado', icon: '📊', label: 'Resultado', requiresResult: true },
   { to: '/recomendacoes', icon: '🎯', label: 'Atividades', requiresResult: true },
   { to: '/progresso', icon: '📈', label: 'Progresso', requiresResult: true },
 ];
 
 export default function BottomNav() {
-  const { answers } = useAssessment();
+  const { answers, totalQuestions, completed } = useAssessment();
   const { pathname } = useLocation();
 
   if (HIDDEN_ON.includes(pathname)) return null;
 
-  const hasResult = Object.keys(answers).length > 0;
+  // Avaliação completa = concluída e com todas as perguntas respondidas.
+  const hasResult =
+    completed && totalQuestions > 0 && Object.keys(answers).length >= totalQuestions;
+  const visibleItems = items.filter((item) => !(item.hideWhenComplete && hasResult));
 
   return (
     <nav
@@ -25,7 +28,7 @@ export default function BottomNav() {
       className="fixed bottom-0 inset-x-0 z-20 bg-white border-t border-slate-200 pb-[env(safe-area-inset-bottom)]"
     >
       <ul className="max-w-md mx-auto flex">
-        {items.map(({ to, label, icon, requiresResult }) => {
+        {visibleItems.map(({ to, label, icon, requiresResult }) => {
           const locked = requiresResult && !hasResult;
           const base = 'flex flex-col items-center gap-0.5 py-2 text-xs';
 

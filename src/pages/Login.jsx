@@ -100,10 +100,6 @@ export default function Login() {
               )}
             </div>
 
-            <label className="flex items-center gap-2 text-sm text-gray-600">
-              <input type="checkbox" className="h-4 w-4 accent-purple-700" /> Lembrar de mim
-            </label>
-
             {submitError && (
               <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{submitError}</p>
             )}
