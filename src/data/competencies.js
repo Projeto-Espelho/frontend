@@ -24,10 +24,3 @@ export const COMPETENCIES = {
     description: 'Questione, analise informações e proponha melhorias com base em evidências.',
   },
 };
-
-export const LEVELS = [
-  { level: 1, label: 'Inicial', min: 0 },
-  { level: 2, label: 'Em desenvolvimento', min: 25 },
-  { level: 3, label: 'Intermediário', min: 50 },
-  { level: 4, label: 'Avançado', min: 75 },
-];

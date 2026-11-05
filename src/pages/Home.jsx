@@ -1,6 +1,6 @@
 import Header from '../components/layout/Header';
 import CompetencyCard from '../components/home/CompetencyCard';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 const competencies = [
   {
@@ -50,7 +50,7 @@ export default function Home() {
         </button>
 
         <p className="text-sm text-gray-500 mt-4 text-center">
-          Já tem conta? <a href="#" className="text-purple-800 font-medium">Entrar</a>
+          Já tem conta? <Link to="/entrar" className="text-purple-800 font-medium">Entrar</Link>
         </p>
 
         <section className="mt-12">

@@ -1,15 +1,21 @@
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/layout/Header';
 import CompetencyBar from '../components/results/CompetencyBar';
-import { useAssessment } from '../context/AssessmentContext';
+import { COMPETENCIES } from '../data/competencies';
+import { useAssessment } from '../hooks/useAssessment';
 
 export default function Results() {
   const navigate = useNavigate();
-  const { getResults, answers, reset } = useAssessment();
+  const { result, reset, loading, error, retry } = useAssessment();
 
-  const hasAnswers = Object.keys(answers).length > 0;
+  if (loading || error) return <div className="min-h-screen bg-white"><Header />
+    <main className="max-w-md mx-auto px-5 py-8">
+      <p role={error ? 'alert' : 'status'}>{loading ? 'Carregando resultado…' : error}</p>
+      {!loading && <div className="mt-4 space-x-4"><button onClick={retry} className="text-purple-800">Tentar novamente</button><button onClick={() => { reset(); navigate('/avaliacao'); }} className="text-purple-800">Recomeçar avaliação</button></div>}
+    </main>
+  </div>;
 
-  if (!hasAnswers) {
+  if (!result) {
     return (
       <div className="min-h-screen bg-white">
         <Header />
@@ -31,7 +37,15 @@ export default function Results() {
     );
   }
 
-  const { results, focus } = getResults();
+  const results = result.scores.map((score) => ({
+    ...COMPETENCIES[score.code],
+    id: score.competency_id,
+    title: score.name,
+    percent: score.normalized_score,
+    level: score.level_number,
+    levelLabel: score.level,
+  }));
+  const focus = results.find((score) => score.id === result.focus_competency_id);
 
   return (
     <div className="min-h-screen bg-white">

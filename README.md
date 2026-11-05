@@ -1,60 +1,53 @@
 # SoftSkills Lab — Frontend
 
-Plataforma de avaliação e desenvolvimento de soft skills. O usuário responde uma avaliação, recebe um diagnóstico das suas competências (Criatividade e Iniciativa, Resolução de Problemas Complexos, Pensamento Crítico e Inovação) e recebe recomendações de atividades práticas para evoluir.
+Aplicação React + Vite + React Router + Tailwind, integrada à API FastAPI. O fluxo real é cadastro/login → questionário → respostas → resultado. O backend fornece os textos e calcula todas as pontuações, percentuais, níveis e foco.
 
-Este frontend é a interface web do projeto, construída como parte do sistema de recomendação persuasiva desenvolvido no âmbito do EMBRAPII Programa Capacitação 4.0 (FURG).
-
-## Stack
-
-- **React** + **Vite**
-- **React Router** — navegação entre telas
-- **Tailwind CSS v4** — estilização
-- **Recharts** *(planejado)* — gráfico radar de progresso nas competências
-
-## Estrutura de pastas
-
-```
-src/
-├── components/
-│   ├── layout/
-│   │   └── Header.jsx
-│   ├── home/
-│   │   └── CompetencyCard.jsx
-│   └── results/
-│       └── CompetencyBar.jsx
-├── pages/
-│   ├── Home.jsx          # Página inicial / apresentação
-│   ├── Assessment.jsx    # Avaliação (mock)
-│   └── Results.jsx       # Resultado da avaliação
-├── App.jsx               # Definição das rotas
-└── main.jsx               # Entry point + BrowserRouter
-```
-
-## Rotas implementadas
-
-| Rota           | Página     | Descrição                                  |
-|----------------|-----------|---------------------------------------------|
-| `/`            | Home       | Apresentação da plataforma e CTA inicial     |
-| `/avaliacao`   | Assessment | Fluxo de perguntas da avaliação (mock)       |
-| `/resultado`   | Results    | Diagnóstico das três competências avaliadas  |
-
-Próximas telas planejadas: Recomendações, Atividade/Desafio, Meu Progresso, Perfil do Usuário, Sobre/Como funciona.
-
-## Como rodar
+## Executar
 
 ```bash
 npm install
 npm run dev
 ```
 
-O projeto sobe em `http://localhost:5173`.
+URL padrão: `http://localhost:5173`. A API usa `http://localhost:8000` por padrão. Para alterar, crie um `.env.local` com `VITE_API_URL` conforme `.env.example` e reinicie o Vite. A origem do frontend deve estar em `CORS_ORIGINS` no backend.
 
-## Fluxo de branches
+Antes de responder, execute as migrations e o seed no backend:
 
-- `main` — versão estável
-- `dev` — integração das features
-- `feature/*` — desenvolvimento de cada tela/funcionalidade
+```bash
+cd ../backend
+source .venv/bin/activate
+alembic upgrade head
+python -m app.seed
+uvicorn app.main:app --reload
+```
 
-## Status
+Não versione arquivos `.env`. Nenhuma dependência adicional foi necessária no frontend.
 
-🚧 Em desenvolvimento — protótipo de frontend baseado no mockup de 8 telas do SoftSkills Lab.
+## Rotas
+
+| Rota | Uso |
+|---|---|
+| `/` | Apresentação e início |
+| `/entrar` | Login/cadastro pela API |
+| `/avaliacao` | Questionário real; exige login |
+| `/resultado` | Resultado persistido da sessão; exige login |
+| `/perfil` | Identidade real; demais informações demonstrativas; exige login |
+| `/recomendacoes`, `/desafio`, `/progresso` | Telas do protótipo, sem algoritmo/persistência nesta fase |
+| `/como-funciona` | Apresentação do fluxo |
+
+`src/services/api.js` centraliza Axios, Bearer e erros. `AuthContext` restaura `/users/me`; `AssessmentContext` carrega questionário/sessão, envia IDs e recebe o resultado. Os componentes e a aparência original foram preservados.
+
+O token usa `sessionStorage`, ou `localStorage` quando “Lembrar de mim” é marcado. O rascunho é por usuário e por aba, em `sessionStorage`. Ao recarregar, respostas salvas e resultado são consultados na API. O cache não contém resultados calculados nem pontuação das opções. Ao fechar a aba, o identificador local pode ser perdido; histórico de avaliações ainda não foi implementado.
+
+`src/data/competencies.js` contém somente metadados de apresentação. Perguntas/valores migraram para o seed do backend; `scoreCalculator.js` e a classificação local foram removidos. O progresso visual das perguntas continua sendo calculado na interface.
+
+## Verificação
+
+```bash
+npm run lint
+npm run build
+```
+
+Para o teste manual: acesse `/avaliacao` sem login, cadastre-se, responda as seis perguntas, recarregue durante o fluxo e depois no resultado. Escolher a primeira alternativa em todas as perguntas deve exibir 100% / 83% / 100%, com foco em resolução. “Refazer” inicia uma nova sessão; “Sair” remove a autenticação.
+
+Detalhes dos endpoints, testes de API, arquivos e decisões estão em `../backend/README.md` e `../backend/IMPLEMENTACAO.md`.

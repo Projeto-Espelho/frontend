@@ -13,7 +13,7 @@ export default function CompetencyBar({ icon, iconBg, title, level, levelLabel, 
         <div className="w-full h-1.5 bg-gray-100 rounded-full">
           <div className={`h-1.5 rounded-full ${barColor}`} style={{ width: `${percent}%` }} />
         </div>
-        <span className="text-xs text-gray-500">{levelLabel}</span>
+        <span className="text-xs text-gray-500">{percent}% · {levelLabel}</span>
       </div>
     </div>
   );
