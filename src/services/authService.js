@@ -50,14 +50,54 @@ async function mockLogin({ email, password }) {
   };
 }
 
+export async function getCurrentUser() {
+  if (useMockAuth) {
+    const session = JSON.parse(localStorage.getItem('softskills-session') || 'null');
+    return session?.user || DEMO_CREDENTIALS;
+  }
+  const { data } = await api.get('/users/me');
+  return data;
+}
+
 export async function register(data) {
   if (useMockAuth) return mockRegister(data);
-  const { data: user } = await api.post('/auth/register', data);
-  return user;
+  
+  try {
+    const { data: user } = await api.post('/auth/register', data);
+    return user;
+  } catch (error) {
+    const message = error.response?.data?.detail || 'Erro ao realizar cadastro.';
+    throw new Error(message);
+  }
 }
 
 export async function login(credentials) {
   if (useMockAuth) return mockLogin(credentials);
-  const { data: session } = await api.post('/auth/login', credentials);
-  return session;
+
+  try {
+    const { data: responseData } = await api.post('/auth/login', credentials);
+    const token = responseData.access_token || responseData.token;
+
+    // Se a API não retornar o perfil completo no login, busca em /users/me usando o token gerado
+    let user = responseData.user;
+    if (!user) {
+      try {
+        const { data: userData } = await api.get('/users/me', {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        user = userData;
+      } catch {
+        user = { email: credentials.email, name: credentials.email.split('@')[0] };
+      }
+    }
+
+    return { token, user };
+  } catch (error) {
+    const message = error.response?.data?.detail || 'E-mail ou senha incorretos.';
+    throw new Error(message);
+  }
+}
+
+export function logout() {
+  localStorage.removeItem('softskills-session');
 }

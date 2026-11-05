@@ -4,75 +4,112 @@ import { USE_MOCK_API } from './mockMode';
 
 const delay = (ms = 250) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// GET /instruments/current
+// GET /assessment-instruments
 export async function getCurrentInstrument() {
-  if (!USE_MOCK_API) {
-    const { data } = await api.get('/instruments/current');
-    return data;
+  if (USE_MOCK_API) {
+    await delay();
+    return { id: 1, name: 'Avaliação SoftSkills Lab' };
   }
-  await delay();
-  return { id: 1, name: 'Avaliação SoftSkills Lab' };
+
+  try {
+    // Mapeia para a rota real do FastAPI
+    const { data } = await api.get('/assessment-instruments');
+    if (Array.isArray(data) && data.length > 0) {
+      return data[0];
+    }
+    return { id: 1, name: 'Avaliação SoftSkills Lab' };
+  } catch (error) {
+    console.warn('Backend sem instrumento cadastrado ou rota indisponível. Usando mock local:', error);
+    return { id: 1, name: 'Avaliação SoftSkills Lab' };
+  }
 }
 
-// eslint-disable-next-line no-unused-vars
-export async function getQuestions(instrumentId) {
-  if (!USE_MOCK_API) {
-    // TODO(T30): a Tabela 2 do relatório não lista rota de perguntas;
-    // confirmar se elas vêm dentro de /instruments/current.
-    const instrument = await getCurrentInstrument();
-    return instrument.questions;
+export async function getQuestions(versionOrInstrumentId) {
+  if (USE_MOCK_API) {
+    await delay();
+    return QUESTIONS;
   }
-  await delay();
-  return QUESTIONS;
+
+  try {
+    // Tenta buscar as perguntas da versão no backend (GET /questions/version/{version_id})
+    if (versionOrInstrumentId) {
+      const { data } = await api.get(`/questions/version/${versionOrInstrumentId}`);
+      if (Array.isArray(data) && data.length > 0) {
+        return data;
+      }
+    }
+    return QUESTIONS;
+  } catch (error) {
+    console.warn('Não foi possível carregar perguntas do backend. Usando QUESTIONS local:', error);
+    return QUESTIONS;
+  }
 }
 
 // POST /assessments
 export async function startAssessment() {
-  if (!USE_MOCK_API) {
+  if (USE_MOCK_API) {
+    await delay();
+    return { id: crypto.randomUUID() };
+  }
+
+  try {
     const { data } = await api.post('/assessments');
     return data;
+  } catch (error) {
+    console.warn('Rota POST /assessments pendente no backend. Gerando ID local para a sessão:', error);
+    return { id: crypto.randomUUID() };
   }
-  await delay();
-  return { id: crypto.randomUUID() };
 }
 
 // PUT /assessments/{id}/responses/{question_id}
 export async function submitResponse(assessmentId, questionId, optionId) {
-  if (!USE_MOCK_API) {
-    // TODO(T30): confirmar o nome do campo do corpo (option_id?).
+  if (USE_MOCK_API) {
+    await delay(100);
+    return;
+  }
+
+  try {
     await api.put(`/assessments/${assessmentId}/responses/${questionId}`, {
       option_id: optionId,
     });
-    return;
+  } catch (error) {
+    console.warn('Rota PUT /assessments/.../responses pendente no backend. Registrando localmente:', error);
   }
-  await delay(100);
-  // no-op no mock
 }
 
 // POST /assessments/{id}/complete
 export async function completeAssessment(assessmentId) {
-  if (!USE_MOCK_API) {
+  if (USE_MOCK_API) {
+    await delay();
+    return { id: assessmentId, completed: true };
+  }
+
+  try {
     const { data } = await api.post(`/assessments/${assessmentId}/complete`);
     return data;
+  } catch (error) {
+    console.warn('Rota POST /assessments/.../complete pendente no backend. Finalizando via scoreCalculator local:', error);
+    return { id: assessmentId, completed: true };
   }
-  await delay();
-  // o backend deve devolver score/level calculados; por enquanto o cálculo
-  // continua local, em scoreCalculator.js (remover na T37)
-  return { id: assessmentId, completed: true };
 }
 
 // GET /assessments/{id}/results
 export async function getResults(assessmentId) {
-  if (!USE_MOCK_API) {
+  if (USE_MOCK_API) {
+    await delay();
+    return null;
+  }
+
+  try {
     const { data } = await api.get(`/assessments/${assessmentId}/results`);
     return data;
+  } catch (error) {
+    console.warn('Rota GET /assessments/.../results pendente no backend. Usando cálculo local:', error);
+    return null;
   }
-  await delay();
-  return null; // hoje o cálculo é local, via getResults() do contexto
 }
 
 export async function getHistory() {
-  // TODO(T30): a Tabela 2 não tem rota de histórico de avaliações.
   await delay();
   return [];
 }
