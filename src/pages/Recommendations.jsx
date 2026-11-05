@@ -1,11 +1,22 @@
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/layout/Header';
+import LoadingState from '../components/common/LoadingState';
+import ErrorState from '../components/common/ErrorState';
+import { getActivities } from '../services/activityService';
+import { COMPETENCIES } from '../data/competencies';
+import { useAssessment } from '../hooks/useAssessment';
+import { loadCompleted } from '../utils/completedActivities';
 
-const activities = [
-  { icon: '🎯', title: 'Desafio: 5 Porquês', category: 'Resolução de Problemas Complexos', time: '10 min', level: 'Iniciante', color: 'bg-red-50' },
-  { icon: '🔗', title: 'Mapa de Causas', category: 'Resolução de Problemas Complexos', time: '15 min', level: 'Intermediário', color: 'bg-blue-50' },
-  { icon: '💡', title: 'Três Soluções', category: 'Criatividade e Iniciativa', time: '10 min', level: 'Intermediário', color: 'bg-yellow-50' },
-];
+const DIFFICULTY_LABEL = {
+  facil: 'Fácil',
+  medio: 'Médio',
+  dificil: 'Difícil',
+};
+
+function competencyTitle(key) {
+  return COMPETENCIES[key]?.title ?? key;
+}
 
 export default function Recommendations() {
   const navigate = useNavigate();

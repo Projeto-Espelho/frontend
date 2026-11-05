@@ -1,11 +1,24 @@
+import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/layout/Header';
+import LoadingState from '../components/common/LoadingState';
+import ErrorState from '../components/common/ErrorState';
+import CompetencyRadar from '../components/results/CompetencyRadar';
+import { useAssessment } from '../hooks/useAssessment';
+import { COMPETENCIES } from '../data/competencies';
+import { loadCompleted, computeStats, WEEKLY_GOAL } from '../utils/completedActivities';
 
-const skills = [
-  ['Criatividade, Originalidade e Iniciativa', 'Nível 3', 'bg-yellow-400', '60%'],
-  ['Resolução de Problemas Complexos', 'Nível 2', 'bg-red-400', '35%'],
-  ['Pensamento Crítico e Inovação', 'Nível 4', 'bg-green-500', '90%'],
-];
+const DIFFICULTY_LABEL = { facil: 'Fácil', ok: 'Na medida', dificil: 'Difícil' };
+
+function formatMinutes(total) {
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  return h > 0 ? `${h}h ${m}m` : `${m} min`;
+}
+
+function formatDate(iso) {
+  return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+}
 
 export default function Progress() {
   const navigate = useNavigate();

@@ -1,6 +1,19 @@
 import { useAuth } from '../hooks/useAuth';
 import Header from '../components/layout/Header';
 import { useNavigate } from 'react-router-dom';
+import Header from '../components/layout/Header';
+import { useAuth } from '../hooks/useAuth';
+import { useAssessment } from '../hooks/useAssessment';
+import { clearCompleted } from '../utils/completedActivities';
+
+function getInitials(name = '') {
+  return name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('');
+}
 
 export default function Profile() {
   const navigate = useNavigate();
