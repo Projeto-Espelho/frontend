@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Header from '../components/layout/Header';
+import LoadingState from '../components/common/LoadingState';
+import ErrorState from '../components/common/ErrorState';
 import { getActivity, getActivities, completeActivity } from '../services/activityService';
 import { COMPETENCIES } from '../data/competencies';
 import { addCompleted } from '../utils/completedActivities';
@@ -243,7 +245,7 @@ export default function Challenge() {
       <div className="min-h-screen bg-white">
         <Header />
         <main className="max-w-3xl mx-auto px-8 py-10 pb-24">
-          <p className="text-sm text-gray-500">Carregando atividade...</p>
+          <LoadingState message="Carregando atividade..." />
         </main>
       </div>
     );
@@ -255,9 +257,10 @@ export default function Challenge() {
         <Header />
         <main className="max-w-3xl mx-auto px-8 py-10 pb-24">
           {backButton}
-          <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
-            {error || 'Atividade não encontrada.'}
-          </p>
+          <ErrorState
+            title="Não foi possível carregar a atividade"
+            description={error || 'Atividade não encontrada.'}
+          />
         </main>
       </div>
     );
@@ -403,7 +406,7 @@ export default function Challenge() {
               </button>
             </div>
             {!allDone && (
-              <p className="mt-3 text-right text-xs text-gray-400">
+              <p className="mt-3 text-right text-xs text-gray-500">
                 Marque todos os passos para concluir.
               </p>
             )}
@@ -433,7 +436,7 @@ export default function Challenge() {
               />
               <div className="mt-1 flex justify-between text-xs">
                 <span id="reflection-error" className="text-red-600">{formErrors.reflection}</span>
-                <span className="text-gray-400">{reflection.length}/{MAX_REFLECTION}</span>
+                <span className="text-gray-500">{reflection.length}/{MAX_REFLECTION}</span>
               </div>
             </div>
 

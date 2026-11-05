@@ -2,41 +2,68 @@ import Header from '../components/layout/Header';
 import CompetencyCard from '../components/home/CompetencyCard';
 import Button from '../components/common/Button';
 import PageWrapper from '../components/layout/PageWrapper';
+import LoadingState from '../components/common/LoadingState';
+import ErrorState from '../components/common/ErrorState';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAssessment } from '../hooks/useAssessment';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import Card from '../components/common/Card';
 import { loadCompleted, computeStats } from '../utils/completedActivities';
 import { COMPETENCIES } from '../data/competencies';
+import {
+  shouldShowActivityReminder,
+  dismissActivityReminder,
+} from '../utils/activityReminder';
 
-const competencies = [
-  {
-    icon: '✅',
-    title: 'Conscienciosidade',
-    description: 'Organização, persistência, autodisciplina e confiabilidade.',
-    bgColor: 'bg-blue-50',
-  },
-  {
-    icon: '💬',
-    title: 'Extroversão',
-    description: 'Comunicação, iniciativa social, energia e assertividade.',
-    bgColor: 'bg-yellow-50',
-  },
-  {
-    icon: '🌿',
-    title: 'Neuroticismo',
-    description: 'Sensibilidade ao estresse, preocupação e estabilidade emocional.',
-    bgColor: 'bg-purple-50',
-  },
-];
+// Os cartões vêm de data/competencies: trocar a lista oficial (T48) não exige mexer aqui.
+const competencies = Object.values(COMPETENCIES).map((c) => ({
+  icon: c.icon,
+  title: c.title,
+  description: c.description,
+  bgColor: c.iconBg,
+}));
 
 export default function Home() {
-  const { answers, totalQuestions, completed, reset, getResults } = useAssessment();
+  const { answers, totalQuestions, completed, reset, getResults, loading, error } = useAssessment();
   const navigate = useNavigate();
   const hasResult = completed && totalQuestions > 0 && Object.keys(answers).length >= totalQuestions;
   const results = hasResult ? getResults().results : [];
   const focus = hasResult ? getResults().focus : null;
   const stats = useMemo(() => computeStats(loadCompleted()), []);
+  const [showReminder, setShowReminder] = useState(() =>
+    shouldShowActivityReminder(loadCompleted())
+  );
+
+  function handleDismissReminder() {
+    dismissActivityReminder();
+    setShowReminder(false);
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-white">
+        <Header />
+        <PageWrapper>
+          <LoadingState message="Carregando seu painel..." />
+        </PageWrapper>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-white">
+        <Header />
+        <PageWrapper>
+          <ErrorState
+            title="Não foi possível carregar seu painel"
+            description="Tente novamente em instantes."
+            onRetry={() => window.location.reload()}
+          />
+        </PageWrapper>
+      </div>
+    );
+  }
 
   function handleStart() {
     if (Object.keys(answers).length >= totalQuestions) reset();
@@ -55,6 +82,33 @@ export default function Home() {
             <p className="text-gray-600 mb-6">
               Continue desenvolvendo suas competências no seu ritmo.
             </p>
+
+            {showReminder && (
+              <Card className="mb-4 border-purple-100 bg-purple-50">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-semibold text-purple-800">
+                      🌱 Que tal continuar evoluindo?
+                    </p>
+                    <p className="mt-2 text-sm text-gray-600">
+                      Faz alguns dias desde sua última atividade. Reserve alguns
+                      minutinhos para praticar uma habilidade nova!
+                    </p>
+                    <Button className="mt-4" onClick={() => navigate('/recomendacoes')}>
+                      Continuar praticando →
+                    </Button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleDismissReminder}
+                    aria-label="Dispensar lembrete"
+                    className="text-sm text-gray-500 hover:text-gray-800"
+                  >
+                    ✕
+                  </button>
+                </div>
+              </Card>
+            )}
 
             <Card className="border-purple-100 bg-purple-50">
               <p className="text-sm font-medium text-purple-700">Seu foco principal</p>
@@ -127,7 +181,7 @@ export default function Home() {
 
         <section className="mt-12">
           <h2 className="text-sm font-medium text-gray-500 mb-4">
-            As três competências avaliadas
+            Competências avaliadas
           </h2>
           <div className="space-y-3">
             {competencies.map((c) => (

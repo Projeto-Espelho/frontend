@@ -1,8 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/layout/Header';
+import LoadingState from '../components/common/LoadingState';
+import ErrorState from '../components/common/ErrorState';
 import { getActivities } from '../services/activityService';
 import { COMPETENCIES } from '../data/competencies';
+import { useAssessment } from '../hooks/useAssessment';
+import { loadCompleted } from '../utils/completedActivities';
 
 const DIFFICULTY_LABEL = {
   facil: 'Fácil',
@@ -19,6 +23,29 @@ export default function Recommendations() {
   const [activities, setActivities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
+  const { answers, totalQuestions, completed, getResults } = useAssessment();
+
+  // Foco principal do resultado (só existe com a avaliação completa).
+  const isComplete =
+    completed && totalQuestions > 0 && Object.keys(answers).length >= totalQuestions;
+  const focus = isComplete ? getResults().focus : null;
+  const focusKey = focus
+    ? focus.id ??
+      Object.keys(COMPETENCIES).find((key) => COMPETENCIES[key].title === focus.title) ??
+      null
+    : null;
+
+  const doneIds = useMemo(
+    () => new Set(loadCompleted().map((item) => String(item.activityId))),
+    []
+  );
+
+  function retry() {
+    setError('');
+    setLoading(true);
+    setReloadKey((key) => key + 1);
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -36,9 +63,17 @@ export default function Recommendations() {
 
     load();
     return () => { cancelled = true; };
-  }, []);
+  }, [reloadKey]);
 
-  const [next, ...others] = activities;
+  // Ordem: atividades do foco principal, depois as demais, e as já concluídas por último.
+  const ordered = useMemo(() => {
+    const rank = (a) => (doneIds.has(String(a.id)) ? 2 : a.competency === focusKey ? 0 : 1);
+    return [...activities].sort((a, b) => rank(a) - rank(b));
+  }, [activities, focusKey, doneIds]);
+
+  const next = ordered.find((a) => !doneIds.has(String(a.id)));
+  const others = ordered.filter((a) => a !== next);
+  const allDone = ordered.length > 0 && !next;
 
   return (
     <div className="min-h-screen bg-white">
@@ -49,14 +84,24 @@ export default function Recommendations() {
           Selecionamos estas atividades com base no seu resultado.
         </p>
 
-        {loading && <p className="text-sm text-gray-500">Carregando atividades...</p>}
+        {loading && <LoadingState message="Carregando atividades..." />}
 
         {error && (
-          <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>
+          <ErrorState
+            title="Não foi possível carregar as atividades"
+            description={error}
+            onRetry={retry}
+          />
         )}
 
         {!loading && !error && activities.length === 0 && (
           <p className="text-sm text-gray-500">Nenhuma atividade disponível no momento.</p>
+        )}
+
+        {allDone && (
+          <p role="status" className="mb-8 rounded-xl bg-green-50 p-4 text-sm text-green-800">
+            Você concluiu todas as atividades disponíveis por enquanto. 🎉
+          </p>
         )}
 
         {next && (
@@ -95,9 +140,14 @@ export default function Recommendations() {
                   className="flex items-center gap-4 rounded-xl border border-gray-200 p-4"
                 >
                   <div className="flex-1">
-                    <h3 className="font-semibold text-gray-900">{activity.title}</h3>
+                    <h3 className="font-semibold text-gray-900">
+                      {activity.title}
+                      {doneIds.has(String(activity.id)) && (
+                        <span className="ml-2 text-xs font-medium text-green-700">✓ Concluída</span>
+                      )}
+                    </h3>
                     <p className="mt-1 text-sm text-gray-600">{competencyTitle(activity.competency)}</p>
-                    <p className="mt-2 text-xs text-gray-400">
+                    <p className="mt-2 text-xs text-gray-500">
                       ◷ {activity.duration} min &nbsp;·&nbsp;{' '}
                       {DIFFICULTY_LABEL[activity.difficulty] ?? activity.difficulty}
                     </p>

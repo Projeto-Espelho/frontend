@@ -1,3 +1,5 @@
+import { clearReminderDismissal } from './activityReminder';
+
 const KEY = 'softskills-completed';
 export const WEEKLY_GOAL = 3;
 
@@ -26,6 +28,8 @@ export function clearCompleted() {
   } catch {
     // ignora
   }
+  // o aviso dispensado pertence ao usuário que saiu: não deve valer para o próximo
+  clearReminderDismissal();
 }
 
 function dayKey(date) {

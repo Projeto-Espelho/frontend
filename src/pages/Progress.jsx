@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/layout/Header';
+import LoadingState from '../components/common/LoadingState';
+import ErrorState from '../components/common/ErrorState';
 import CompetencyRadar from '../components/results/CompetencyRadar';
 import { useAssessment } from '../hooks/useAssessment';
 import { COMPETENCIES } from '../data/competencies';
@@ -20,7 +22,7 @@ function formatDate(iso) {
 
 export default function Progress() {
   const navigate = useNavigate();
-  const { answers, getResults } = useAssessment();
+  const { answers, totalQuestions, completed: assessmentDone, getResults, loading, error } = useAssessment();
 
   const completed = useMemo(() => loadCompleted(), []);
   const stats = useMemo(() => computeStats(completed), [completed]);
@@ -29,11 +31,38 @@ export default function Progress() {
     [completed]
   );
 
-  const hasResult = Object.keys(answers).length > 0;
+  const hasResult =
+    assessmentDone && totalQuestions > 0 && Object.keys(answers).length >= totalQuestions;
   const results = hasResult ? getResults().results : [];
 
   const goalPercent = Math.min(100, Math.round((stats.thisWeek / WEEKLY_GOAL) * 100));
   const goalReached = stats.thisWeek >= WEEKLY_GOAL;
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-white">
+        <Header />
+        <main className="max-w-3xl mx-auto px-8 py-12 pb-24">
+          <LoadingState message="Carregando progresso..." />
+        </main>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-white">
+        <Header />
+        <main className="max-w-3xl mx-auto px-8 py-12 pb-24">
+          <ErrorState
+            title="Não foi possível carregar o progresso"
+            description="Tente novamente em instantes."
+            onRetry={() => window.location.reload()}
+          />
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-white">
@@ -143,7 +172,7 @@ export default function Progress() {
                     aria-hidden
                     className="absolute -left-[27px] top-1.5 h-3 w-3 rounded-full bg-purple-600"
                   />
-                  <p className="text-xs text-gray-400">{formatDate(item.completedAt)}</p>
+                  <p className="text-xs text-gray-500">{formatDate(item.completedAt)}</p>
                   <p className="font-medium text-gray-900">{item.title}</p>
                   <p className="text-xs text-gray-500">
                     {COMPETENCIES[item.competency]?.title ?? item.competency} · ◷ {item.duration} min ·{' '}

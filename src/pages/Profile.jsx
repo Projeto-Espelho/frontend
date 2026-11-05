@@ -16,10 +16,10 @@ function getInitials(name = '') {
 export default function Profile() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
-  const { answers, totalQuestions, getResults, reset } = useAssessment();
+  const { answers, totalQuestions, completed, getResults, reset } = useAssessment();
 
   const answeredCount = Object.keys(answers).length;
-  const isComplete = answeredCount >= totalQuestions;
+  const isComplete = completed && totalQuestions > 0 && answeredCount >= totalQuestions;
   const focus = isComplete ? getResults().focus : null;
 
   function handleLogout() {
