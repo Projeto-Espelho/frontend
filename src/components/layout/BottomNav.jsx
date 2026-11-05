@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { useAssessment } from '../../context/AssessmentContext';
+import { useAssessment } from '../../hooks/useAssessment';
 
 const tabs = [
   { to: '/', icon: '🏠', label: 'Início', requiresResult: false },
@@ -10,8 +10,8 @@ const tabs = [
 ];
 
 export default function BottomNav() {
-  const { answers } = useAssessment();
-  const hasResult = Object.keys(answers).length > 0;
+  const { result } = useAssessment();
+  const hasResult = Boolean(result);
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 flex justify-between px-2 py-2 max-w-md mx-auto">

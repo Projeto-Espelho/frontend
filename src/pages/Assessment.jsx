@@ -1,6 +1,6 @@
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import Header from '../components/layout/Header';
-import { useAssessment } from '../context/AssessmentContext';
+import { useAssessment } from '../hooks/useAssessment';
 
 export default function Assessment() {
   const navigate = useNavigate();
@@ -14,14 +14,11 @@ export default function Assessment() {
     selectAnswer,
     goNext,
     goBack,
+    loading, submitting, error, retry, reset, result,
   } = useAssessment();
 
-  function handleNext() {
-    if (isLastQuestion) {
-      navigate('/resultado');
-    } else {
-      goNext();
-    }
+  async function handleNext() {
+    if (await goNext()) navigate('/resultado');
   }
 
   function handleBack() {
@@ -31,6 +28,14 @@ export default function Assessment() {
       goBack();
     }
   }
+
+  if (result) return <Navigate to="/resultado" replace />;
+  if (loading || !currentQuestion) return <div className="min-h-screen bg-white"><Header />
+    <main className="max-w-md mx-auto px-5 py-8">
+      <p role={error ? 'alert' : 'status'}>{error || 'Carregando avaliação…'}</p>
+      {!loading && <div className="mt-4 space-x-4"><button onClick={retry} className="text-purple-800">Tentar novamente</button><button onClick={reset} className="text-purple-800">Recomeçar avaliação</button></div>}
+    </main>
+  </div>;
 
   return (
     <div className="min-h-screen bg-white">
@@ -53,12 +58,13 @@ export default function Assessment() {
         </h2>
 
         <div className="space-y-3">
-          {currentQuestion.options.map((option) => {
+          {currentQuestion.options.map((option, index) => {
             const isSelected = selectedOption === option.id;
             return (
               <button
                 key={option.id}
                 onClick={() => selectAnswer(option.id)}
+                disabled={submitting}
                 className={`w-full flex items-center gap-3 text-left border rounded-xl px-4 py-3 transition ${
                   isSelected
                     ? 'border-purple-800 bg-purple-50'
@@ -72,7 +78,7 @@ export default function Assessment() {
                       : 'border-gray-300 text-gray-500'
                   }`}
                 >
-                  {option.id.toUpperCase()}
+                  {String.fromCharCode(65 + index)}
                 </span>
                 <span className="text-gray-700 text-sm">{option.text}</span>
               </button>
@@ -81,15 +87,17 @@ export default function Assessment() {
         </div>
 
         <div className="mt-8 space-y-3">
+          {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
           <button
             onClick={handleNext}
-            disabled={!selectedOption}
+            disabled={submitting || (currentQuestion.is_required && !selectedOption)}
             className="w-full bg-purple-800 hover:bg-purple-900 disabled:bg-gray-300 disabled:cursor-not-allowed text-white py-4 rounded-xl font-medium transition"
           >
-            {isLastQuestion ? 'Ver resultado →' : 'Próxima →'}
+            {submitting ? 'Salvando…' : isLastQuestion ? 'Ver resultado →' : 'Próxima →'}
           </button>
           <button
             onClick={handleBack}
+            disabled={submitting}
             className="w-full text-gray-500 py-2 text-sm font-medium"
           >
             Voltar
