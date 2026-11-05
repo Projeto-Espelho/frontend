@@ -13,6 +13,7 @@ export default function Button({
 }) {
   return (
     <button
+      type="button"
       className={`${fullWidth ? 'w-full' : ''} py-4 px-5 rounded-xl font-semibold transition-colors disabled:cursor-not-allowed ${variants[variant]} ${className}`}
       {...props}
     >

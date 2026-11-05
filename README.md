@@ -99,3 +99,66 @@ O andamento do front-end, com status e data de cada tarefa, está em [`SOFTSKILL
 ## Status
 
 🚧 Em desenvolvimento — protótipo frontend com 10 telas e 11 rotas implementadas, dados locais e sem integração com backend.
+
+
+# Roteiro de teste no celular e capturas de tela (T44 e T45)
+
+## 1. Abrir o app no celular
+
+1. Computador e celular na **mesma rede Wi-Fi**.
+2. Subir o Vite expondo a rede: `npm run dev -- --host`
+3. O terminal mostra uma linha `Network: http://192.168.x.x:5173/`. Abra esse endereço no navegador do celular.
+4. Se não abrir: liberar a porta 5173 no firewall do computador ou testar com a rede do celular compartilhada (hotspot) para o computador.
+
+Antes de começar, no navegador do celular, abra uma aba anônima (ou limpe os dados do site) para partir do zero.
+
+## 2. Checklist por tela
+
+Marque ✅ ou anote o problema.
+
+| Tela | O que conferir |
+|---|---|
+| Home (sem avaliação) | Texto legível sem zoom; botão "Iniciar avaliação" grande e fácil de tocar; BottomNav com itens bloqueados |
+| Cadastro e Login | Teclado não cobre o botão; campo de e-mail abre teclado de e-mail; mensagens de erro visíveis; login `demo@softskills.com` / `12345678` funciona |
+| Avaliação | Barra de progresso; as 5 opções cabem na tela sem rolar; "Próxima" fica desativada sem resposta; fade entre perguntas; "Voltar" na primeira pergunta volta ao início; fechar o navegador no meio e reabrir mantém a pergunta |
+| Resultado | Barras e radar cabem na largura; nomes dos fatores não cortam; "Estabilidade emocional" aparece (não "Neuroticismo"); foco principal coerente com a menor barra |
+| Recomendações | Atividade do foco vem primeiro; marca "✓ Concluída" aparece depois de concluir |
+| Desafio | Checklist marcável; temporizador; reflexão exige 10 a 280 caracteres; teclado não esconde o botão de concluir |
+| Progresso | Radar, meta semanal, sequência e linha do tempo sem estourar a largura |
+| Perfil | Dados do usuário e "Sair" |
+| Home (com avaliação) | Painel pessoal com foco e atalhos; lembrete de inatividade (só após 3 dias sem atividade) |
+| Rota inexistente (ex.: `/xyz`) | Página 404 com saída para o início |
+| Depois de concluir | "Avaliar" some da BottomNav; abrir `/avaliacao` redireciona para o início |
+
+Casos extras:
+- Girar o celular para horizontal: nada quebra.
+- Tocar e segurar / rolar rápido não marca opções sem querer.
+- Testar em dois navegadores (ex.: Chrome e Safari), se possível.
+
+## 3. Teste rápido de pontuação
+
+1. Responda **Concordo totalmente** em todas. Esperado: resultados medianos nos fatores, porque os itens reversos puxam para baixo.
+2. Abra `/resultado?demo=happy`. Esperado: as três barras em 100% (Avançado).
+3. Faça de novo respondendo "Concordo totalmente" só nas perguntas de estresse ("Estresso-me facilmente", "Irrito-me facilmente"...). Esperado: Estabilidade emocional baixa e como foco principal.
+
+## 4. Capturas de tela para o relatório e a MPU
+
+Padrão: celular em vertical, sem barra de notificações pessoal, tema claro, conta demo.
+
+| # | Tela | Estado |
+|---|---|---|
+| 1 | Home | Antes da avaliação |
+| 2 | Cadastro ou Login | Preenchido, sem mostrar senha |
+| 3 | Avaliação | Pergunta 1 de 24 |
+| 4 | Avaliação | Uma pergunta com opção selecionada (ex.: pergunta 12) |
+| 5 | Resultado | Barras e foco principal |
+| 6 | Resultado | Radar (rolar até ele) |
+| 7 | Recomendações | Com a "Sua próxima atividade" destacada |
+| 8 | Desafio | Checklist parcialmente marcada |
+| 9 | Desafio | Feedback de dificuldade e reforço, após concluir |
+| 10 | Progresso | Com pelo menos uma atividade concluída |
+| 11 | Home | Painel pessoal, depois da avaliação |
+
+Dica: para a captura 5 a 11 ficarem com dados, faça o fluxo completo e conclua 2 atividades antes de fotografar. Para um resultado variado nos gráficos, não use o caminho feliz (daria 100% em tudo).
+
+Salve as imagens como `01-home.png`, `02-login.png` etc. numa pasta do projeto fora do `src` (ex.: `docs/capturas/`).
