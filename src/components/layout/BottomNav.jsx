@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { useAssessment } from '../../hooks/useAssessment';
 
 const HIDDEN_ON = ['/login', '/cadastro', '/entrar'];
@@ -12,8 +12,17 @@ const items = [
 ];
 
 export default function BottomNav() {
+  const { pathname } = useLocation();
   const { result } = useAssessment();
   const hasResult = Boolean(result);
+
+  // Sem barra nas telas de entrada.
+  if (HIDDEN_ON.includes(pathname)) return null;
+
+  // A avaliação é feita uma única vez: depois do resultado, "Avaliar" some.
+  const visibleItems = items.filter(
+    ({ hideWhenComplete }) => !(hideWhenComplete && hasResult)
+  );
 
   return (
     <nav

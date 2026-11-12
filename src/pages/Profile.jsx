@@ -1,5 +1,3 @@
-import { useAuth } from '../hooks/useAuth';
-import Header from '../components/layout/Header';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/layout/Header';
 import { useAuth } from '../hooks/useAuth';
@@ -17,9 +15,83 @@ function getInitials(name = '') {
 
 export default function Profile() {
   const navigate = useNavigate();
-  const { user } = useAuth();
-  return <div className="min-h-screen bg-white"><Header /><main className="max-w-2xl mx-auto px-8 py-12"><div className="flex items-center gap-5 border-b border-gray-200 pb-8"><div className="w-20 h-20 rounded-full bg-orange-100 flex items-center justify-center text-4xl">👨🏻‍💻</div><div><h1 className="text-2xl font-bold text-gray-900">{user.name}</h1><p className="text-gray-500">{user.email}</p><p className="text-xs text-gray-400 mt-1">Membro desde {new Date(user.created_at).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' })}</p></div><button className="ml-auto border border-gray-200 px-3 py-2 rounded-lg text-sm">Editar perfil</button></div>
-    <section className="border border-gray-200 rounded-xl p-5 mt-7"><h2 className="font-semibold text-gray-900">Sobre você (demonstração)</h2><div className="grid gap-4 mt-5 text-sm"><p>◉ <span className="text-gray-500 ml-2">Objetivo</span><strong className="block ml-6 mt-1 font-normal text-gray-700">Desenvolver minhas habilidades para crescer profissionalmente e resolver problemas complexos.</strong></p><p>◷ <span className="text-gray-500 ml-2">Disponibilidade</span><strong className="block ml-6 mt-1 font-normal text-gray-700">30 minutos por dia</strong></p><p>⌘ <span className="text-gray-500 ml-2">Áreas de interesse</span><strong className="block ml-6 mt-1 font-normal text-gray-700">Tecnologia · Inovação · Resolução de problemas</strong></p></div></section>
-    <section className="border border-gray-200 rounded-xl p-5 mt-5"><h2 className="font-semibold text-gray-900">Histórico de avaliações (demonstração)</h2><div className="flex justify-between border-t border-gray-100 mt-4 pt-4 text-sm"><span>12/06/2026<br /><small className="text-gray-400">Avaliação completa</small></span><button onClick={() => navigate('/resultado')} className="text-purple-700">Ver resultado</button></div></section><button onClick={() => navigate('/como-funciona')} className="mt-7 text-sm text-purple-700 font-medium">Entenda como funciona →</button>
-  </main></div>;
+  const { user, logout } = useAuth();
+  const { answers, totalQuestions, result } = useAssessment();
+
+  const answeredCount = Object.keys(answers).length;
+  const isComplete = Boolean(result);
+  const focus = result?.scores?.find((s) => s.competency_id === result.focus_competency_id);
+
+  function handleLogout() {
+    clearCompleted();
+    navigate('/login', {
+      replace: true,
+      state: { from: { pathname: '/' } },
+    });
+    logout();
+  }
+
+  return (
+    <div className="min-h-screen bg-white">
+      <Header />
+
+      <main className="w-full max-w-3xl mx-auto px-8 py-8 pb-24">
+        <div className="flex items-center gap-4 mb-8">
+          <div className="w-16 h-16 rounded-full bg-purple-100 text-purple-800 flex items-center justify-center text-xl font-semibold">
+            {getInitials(user?.name)}
+          </div>
+          <div>
+            <h1 className="text-lg font-bold text-gray-900">{user?.name}</h1>
+            <p className="text-sm text-gray-500">{user?.email}</p>
+          </div>
+        </div>
+
+        <h2 className="text-sm font-medium text-gray-500 mb-3">Histórico de avaliações</h2>
+        <div className="border border-gray-100 rounded-xl p-4 mb-8">
+          {answeredCount === 0 && (
+            <p className="text-sm text-gray-500">
+              Você ainda não fez nenhuma avaliação.
+            </p>
+          )}
+
+          {answeredCount > 0 && !isComplete && (
+            <div>
+              <p className="text-sm font-medium text-gray-800">Avaliação em andamento</p>
+              <p className="text-xs text-gray-500 mt-1">
+                {answeredCount} de {totalQuestions} perguntas respondidas
+              </p>
+              <button
+                onClick={() => navigate('/avaliacao')}
+                className="mt-3 text-sm font-medium text-purple-800"
+              >
+                Continuar →
+              </button>
+            </div>
+          )}
+
+          {isComplete && (
+            <div>
+              <p className="text-sm font-medium text-gray-800">Avaliação completa</p>
+              <p className="text-xs text-gray-500 mt-1">
+                Foco principal: {focus?.name}
+              </p>
+              <button
+                onClick={() => navigate('/resultado')}
+                className="mt-3 text-sm font-medium text-purple-800"
+              >
+                Ver resultado →
+              </button>
+            </div>
+          )}
+        </div>
+
+        <button
+          onClick={handleLogout}
+          className="w-full border border-gray-200 text-gray-600 font-medium py-3 rounded-xl"
+        >
+          Sair
+        </button>
+      </main>
+    </div>
+  );
 }

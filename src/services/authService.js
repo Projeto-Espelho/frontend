@@ -67,7 +67,7 @@ export async function register(data) {
     return user;
   } catch (error) {
     const message = error.response?.data?.detail || 'Erro ao realizar cadastro.';
-    throw new Error(message);
+    throw new Error(message, { cause: error });
   }
 }
 
@@ -94,7 +94,7 @@ export async function login(credentials) {
     return { token, user };
   } catch (error) {
     const message = error.response?.data?.detail || 'E-mail ou senha incorretos.';
-    throw new Error(message);
+    throw new Error(message, { cause: error });
   }
 }
 

@@ -39,7 +39,7 @@ export default function Login() {
   return (
     <div className="min-h-screen bg-gray-50">
       <Header />
-      <main className="w-full max-w-3xl mx-auto flex justify-center px-8 py-12 md:py-20">
+      <main className="flex justify-center px-6 py-12 md:py-20">
         <section className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">
           <div className="mb-8 text-center">
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-purple-100 text-2xl">◈</div>
@@ -54,22 +54,8 @@ export default function Login() {
             </div>}
             <div>
               <label htmlFor="email" className="mb-2 block text-sm font-medium text-gray-700">E-mail</label>
-              <input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="voce@email.com"
-                autoComplete="email"
-                aria-invalid={Boolean(errors.email)}
-                aria-describedby={errors.email ? 'email-error' : undefined}
-                className={`${inputClass} ${errors.email ? 'border-red-400' : 'border-gray-300'}`}
-              />
-              {errors.email && (
-                <p id="email-error" className="mt-1 text-xs text-red-600">{errors.email}</p>
-              )}
+              <input id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="voce@email.com" required className="w-full rounded-lg border border-gray-300 px-3 py-3 text-sm outline-none transition focus:border-purple-600 focus:ring-2 focus:ring-purple-100" />
             </div>
-
             <div>
               <div className="mb-2 flex items-center justify-between"><label htmlFor="password" className="block text-sm font-medium text-gray-700">Senha</label><button type="button" onClick={() => setMessage('A recuperação de senha será conectada ao backend depois.')} className="text-xs font-medium text-purple-700">Esqueci minha senha</button></div>
               <input id="password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Digite sua senha" required autoComplete={registering ? 'new-password' : 'current-password'} className="w-full rounded-lg border border-gray-300 px-3 py-3 text-sm outline-none transition focus:border-purple-600 focus:ring-2 focus:ring-purple-100" />
