@@ -5,8 +5,8 @@ export default function CompetencyBar({ icon, iconBg, title, level, levelLabel, 
         {icon}
       </div>
 
-      <div className="flex-1">
-        <div className="flex justify-between items-baseline mb-1">
+      <div className="flex-1 min-w-0">
+        <div className="flex flex-wrap justify-between items-baseline gap-x-3 gap-y-1 mb-1">
           <span className="text-sm font-medium text-gray-800">{title}</span>
           <span className="text-sm font-semibold text-gray-900">Nível {level}</span>
         </div>
