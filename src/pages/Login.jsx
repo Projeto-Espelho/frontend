@@ -39,7 +39,7 @@ export default function Login() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Header />
+      <Header compact />
       <main className="flex justify-center px-6 py-12 md:py-20">
         <section className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">
           <div className="mb-8 text-center">

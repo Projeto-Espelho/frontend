@@ -9,7 +9,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-white">
-      <Header />
+      <Header compact />
 
       <main className="w-full max-w-md mx-auto px-5 py-8 pb-24">
         <h1 className="text-3xl font-bold text-gray-900 leading-tight mb-4">

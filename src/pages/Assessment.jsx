@@ -30,7 +30,7 @@ export default function Assessment() {
   }
 
   if (assessmentCompleted) return <Navigate to="/resultado" replace />;
-  if (loading || !currentQuestion) return <div className="min-h-screen bg-white"><Header />
+  if (loading || !currentQuestion) return <div className="min-h-screen bg-white"><Header compact />
     <main className="max-w-md mx-auto px-5 py-8 pb-24">
       <p role={!loading && error ? 'alert' : 'status'}>{loading ? 'Carregando avaliação…' : error || 'Nenhuma pergunta disponível no momento.'}</p>
       {!loading && <div className="mt-4 space-x-4"><button onClick={retry} className="text-purple-800">Tentar novamente</button><button onClick={reset} className="text-purple-800">Recomeçar avaliação</button></div>}
@@ -39,7 +39,7 @@ export default function Assessment() {
 
   return (
     <div className="min-h-screen bg-white">
-      <Header />
+      <Header compact />
 
       <main className="w-full max-w-md mx-auto px-5 py-8 pb-24">
         <div className="flex justify-between text-sm text-gray-500 mb-2">
