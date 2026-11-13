@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import './index.css'
 import App from './App.jsx'
+import ErrorBoundary from './components/common/ErrorBoundary.jsx'
 import { applyTheme } from './utils/theme.js'
 
 applyTheme()
@@ -10,7 +11,7 @@ applyTheme()
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <ErrorBoundary><App /></ErrorBoundary>
     </BrowserRouter>
   </StrictMode>,
 )

@@ -1,97 +1,25 @@
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Header from '../components/layout/Header';
+import PageWrapper from '../components/layout/PageWrapper';
+import LoadingState from '../components/common/LoadingState';
+import ErrorState from '../components/common/ErrorState';
 import { useAuth } from '../hooks/useAuth';
 import { useAssessment } from '../hooks/useAssessment';
-import { clearCompleted } from '../utils/completedActivities';
-
-function getInitials(name = '') {
-  return name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join('');
-}
 
 export default function Profile() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
-  const { answers, totalQuestions, result } = useAssessment();
-
+  const { answers, totalQuestions, result, assessmentCompleted, resultLoading, resultError, retry, reset } = useAssessment();
   const answeredCount = Object.keys(answers).length;
-  const isComplete = Boolean(result);
-  const focus = result?.scores?.find((s) => s.competency_id === result.focus_competency_id);
-
-  function handleLogout() {
-    clearCompleted();
-    navigate('/login', {
-      replace: true,
-      state: { from: { pathname: '/' } },
-    });
-    logout();
-  }
-
-  return (
-    <div className="min-h-screen bg-white">
-      <Header />
-
-      <main className="w-full max-w-3xl mx-auto px-8 py-8 pb-24">
-        <div className="flex items-center gap-4 mb-8">
-          <div className="w-16 h-16 rounded-full bg-purple-100 text-purple-800 flex items-center justify-center text-xl font-semibold">
-            {getInitials(user?.name)}
-          </div>
-          <div>
-            <h1 className="text-lg font-bold text-gray-900">{user?.name}</h1>
-            <p className="text-sm text-gray-500">{user?.email}</p>
-          </div>
-        </div>
-
-        <h2 className="text-sm font-medium text-gray-500 mb-3">Histórico de avaliações</h2>
-        <div className="border border-gray-100 rounded-xl p-4 mb-8">
-          {answeredCount === 0 && (
-            <p className="text-sm text-gray-500">
-              Você ainda não fez nenhuma avaliação.
-            </p>
-          )}
-
-          {answeredCount > 0 && !isComplete && (
-            <div>
-              <p className="text-sm font-medium text-gray-800">Avaliação em andamento</p>
-              <p className="text-xs text-gray-500 mt-1">
-                {answeredCount} de {totalQuestions} perguntas respondidas
-              </p>
-              <button
-                onClick={() => navigate('/avaliacao')}
-                className="mt-3 text-sm font-medium text-purple-800"
-              >
-                Continuar →
-              </button>
-            </div>
-          )}
-
-          {isComplete && (
-            <div>
-              <p className="text-sm font-medium text-gray-800">Avaliação completa</p>
-              <p className="text-xs text-gray-500 mt-1">
-                Foco principal: {focus?.name}
-              </p>
-              <button
-                onClick={() => navigate('/resultado')}
-                className="mt-3 text-sm font-medium text-purple-800"
-              >
-                Ver resultado →
-              </button>
-            </div>
-          )}
-        </div>
-
-        <button
-          onClick={handleLogout}
-          className="w-full border border-gray-200 text-gray-600 font-medium py-3 rounded-xl"
-        >
-          Sair
-        </button>
-      </main>
+  function leave() { logout(); navigate('/entrar', { replace: true }); }
+  return <div className="min-h-screen bg-white"><Header /><PageWrapper>
+    <div className="flex items-center gap-4 mb-8">
+      <div className="w-16 h-16 shrink-0 rounded-full bg-purple-100 text-purple-800 flex items-center justify-center text-xl font-semibold" aria-hidden="true">{user.name.split(' ').filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join('')}</div>
+      <div className="min-w-0"><h1 className="text-lg font-bold text-gray-900 break-words">{user.name}</h1><p className="text-sm text-gray-500 break-words">{user.email}</p></div>
     </div>
-  );
+    <h2 className="font-medium text-gray-900 mb-3">Avaliação disponível neste navegador</h2>
+    {resultLoading ? <LoadingState /> : resultError ? <ErrorState description={resultError} onRetry={retry} /> : result ? <div className="border border-gray-200 rounded-xl p-4 mb-5"><p className="text-sm text-gray-600">Concluída em {new Date(result.completed_at).toLocaleDateString('pt-BR')}.</p><Link to="/resultado" className="inline-block mt-3 text-purple-800">Ver resultado →</Link></div> : <p className="text-sm text-gray-500 mb-5">Nenhuma referência de resultado está disponível neste navegador.</p>}
+    {!assessmentCompleted && answeredCount > 0 && <div className="border border-gray-200 rounded-xl p-4 mb-5"><p className="text-sm text-gray-600">Avaliação em andamento: {answeredCount} de {totalQuestions} perguntas respondidas.</p><Link to="/avaliacao" className="inline-block mt-3 text-purple-800">Continuar avaliação →</Link></div>}
+    <div className="space-y-3"><button onClick={() => { reset(); navigate('/avaliacao'); }} className="w-full bg-purple-800 text-white py-3 rounded-xl">Fazer nova avaliação</button><Link to="/progresso" className="block text-center text-purple-800 py-3">Consultar histórico de atividades</Link><button onClick={leave} className="w-full border border-gray-200 text-gray-600 py-3 rounded-xl">Sair</button></div>
+  </PageWrapper></div>;
 }

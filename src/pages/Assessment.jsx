@@ -14,7 +14,7 @@ export default function Assessment() {
     selectAnswer,
     goNext,
     goBack,
-    loading, submitting, error, retry, reset, result,
+    loading, submitting, error, retry, reset, assessmentCompleted,
   } = useAssessment();
 
   async function handleNext() {
@@ -29,9 +29,9 @@ export default function Assessment() {
     }
   }
 
-  if (result) return <Navigate to="/resultado" replace />;
+  if (assessmentCompleted) return <Navigate to="/resultado" replace />;
   if (loading || !currentQuestion) return <div className="min-h-screen bg-white"><Header />
-    <main className="max-w-md mx-auto px-5 py-8">
+    <main className="max-w-md mx-auto px-5 py-8 pb-24">
       <p role={error ? 'alert' : 'status'}>{error || 'Carregando avaliação…'}</p>
       {!loading && <div className="mt-4 space-x-4"><button onClick={retry} className="text-purple-800">Tentar novamente</button><button onClick={reset} className="text-purple-800">Recomeçar avaliação</button></div>}
     </main>
@@ -41,7 +41,7 @@ export default function Assessment() {
     <div className="min-h-screen bg-white">
       <Header />
 
-      <main className="w-full max-w-md mx-auto px-5 py-8">
+      <main className="w-full max-w-md mx-auto px-5 py-8 pb-24">
         <div className="flex justify-between text-sm text-gray-500 mb-2">
           <span>Pergunta {currentIndex + 1} de {totalQuestions}</span>
           <span>{progress}%</span>

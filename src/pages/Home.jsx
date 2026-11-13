@@ -2,26 +2,7 @@ import Header from '../components/layout/Header';
 import CompetencyCard from '../components/home/CompetencyCard';
 import { Link, useNavigate } from 'react-router-dom';
 
-const competencies = [
-  {
-    icon: '💡',
-    title: 'Criatividade, Originalidade e Iniciativa',
-    description: 'Gere ideias novas, tome iniciativas e transforme oportunidades em ações.',
-    bgColor: 'bg-yellow-50',
-  },
-  {
-    icon: '🧩',
-    title: 'Resolução de Problemas Complexos',
-    description: 'Analise desafios e encontre soluções eficazes e sustentáveis.',
-    bgColor: 'bg-blue-50',
-  },
-  {
-    icon: '🧠',
-    title: 'Pensamento Crítico e Inovação',
-    description: 'Questione, analise informações e proponha melhorias com base em evidências.',
-    bgColor: 'bg-purple-50',
-  },
-];
+import { COMPETENCIES } from '../data/competencies';
 
 export default function Home() {
   const navigate = useNavigate();
@@ -30,7 +11,7 @@ export default function Home() {
     <div className="min-h-screen bg-white">
       <Header />
 
-      <main className="w-full max-w-md mx-auto px-5 py-8">
+      <main className="w-full max-w-md mx-auto px-5 py-8 pb-24">
         <h1 className="text-3xl font-bold text-gray-900 leading-tight mb-4">
           Desenvolva suas <span className="text-purple-800">soft skills.</span>
           <br />
@@ -55,11 +36,11 @@ export default function Home() {
 
         <section className="mt-12">
           <h2 className="text-sm font-medium text-gray-500 mb-4">
-            As três competências avaliadas
+            As nove competências avaliadas
           </h2>
           <div className="space-y-3">
-            {competencies.map((c) => (
-              <CompetencyCard key={c.title} {...c} />
+            {Object.values(COMPETENCIES).map((c) => (
+              <CompetencyCard key={c.title} {...c} bgColor="bg-purple-50" />
             ))}
           </div>
         </section>

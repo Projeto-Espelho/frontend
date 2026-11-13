@@ -13,6 +13,7 @@ import Progress from './pages/Progress';
 import Profile from './pages/Profile';
 import HowItWorks from './pages/HowItWorks';
 import Login from './pages/Login';
+import NotFound from './pages/NotFound';
 
 function Application() {
   const { user } = useAuth();
@@ -22,12 +23,13 @@ function Application() {
         <Route path="/" element={<Home />} />
         <Route path="/avaliacao" element={<RequireAuth><Assessment /></RequireAuth>} />
         <Route path="/resultado" element={<RequireAuth><Results /></RequireAuth>} />
-        <Route path="/recomendacoes" element={<Recommendations />} />
-        <Route path="/desafio" element={<Challenge />} />
-        <Route path="/progresso" element={<Progress />} />
+        <Route path="/recomendacoes" element={<RequireAuth><Recommendations /></RequireAuth>} />
+        <Route path="/desafio/:attemptId" element={<RequireAuth><Challenge /></RequireAuth>} />
+        <Route path="/progresso" element={<RequireAuth><Progress /></RequireAuth>} />
         <Route path="/perfil" element={<RequireAuth><Profile /></RequireAuth>} />
         <Route path="/como-funciona" element={<HowItWorks />} />
         <Route path="/entrar" element={<Login />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
       <BottomNav />
     </AssessmentProvider>
