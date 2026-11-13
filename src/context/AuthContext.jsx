@@ -1,48 +1,54 @@
-import { useState } from 'react';
-import * as authService from '../services/authService';
-import { AuthContext } from './contextStore';
-
-const SESSION_KEY = 'softskills-session';
-
-function loadSession() {
-  try {
-    return JSON.parse(localStorage.getItem(SESSION_KEY));
-  } catch {
-    return null;
-  }
-}
+import { useEffect, useState } from 'react';
+import { api, clearToken, getToken, storeToken, apiErrorMessage } from '../services/api';
+import { AuthContext } from '../hooks/useAuth';
 
 export function AuthProvider({ children }) {
-  const [session, setSession] = useState(loadSession);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(() => Boolean(getToken()));
+  const [error, setError] = useState('');
+  const [retry, setRetry] = useState(0);
 
-  async function login(credentials) {
-    const result = await authService.login(credentials);
-    localStorage.setItem(SESSION_KEY, JSON.stringify(result));
-    setSession(result);
-  }
+  useEffect(() => {
+    let cancelled = false;
+    async function restore() {
+      if (!getToken()) return;
+      try {
+        const { data } = await api.get('/users/me');
+        if (!cancelled) { setUser(data); setError(''); }
+      } catch (failure) {
+        if (!cancelled) setError(apiErrorMessage(failure));
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    function expired() { setUser(null); setLoading(false); }
+    window.addEventListener('softskills-auth-expired', expired);
+    restore();
+    return () => { cancelled = true; window.removeEventListener('softskills-auth-expired', expired); };
+  }, [retry]);
 
-  async function register(data) {
-    await authService.register(data);
-    return login({ email: data.email, password: data.password });
+  async function login(email, password, remember = false) {
+    const { data } = await api.post('/auth/login', { email, password });
+    storeToken(data.access_token, remember);
+    try {
+      const response = await api.get('/users/me');
+      setUser(response.data);
+      setError('');
+    } catch (failure) {
+      clearToken();
+      throw failure;
+    }
   }
 
   function logout() {
-    localStorage.removeItem(SESSION_KEY);
-    setSession(null);
+    clearToken();
+    setUser(null);
+    setError('');
   }
 
-  return (
-    <AuthContext.Provider
-      value={{
-        user: session?.user ?? null,
-        token: session?.token ?? null,
-        isAuthenticated: Boolean(session?.token),
-        register,
-        login,
-        logout,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
-  );
+  function retryAuth() { setLoading(true); setRetry((value) => value + 1); }
+
+  return <AuthContext.Provider value={{ user, loading, error, login, logout, retryAuth }}>
+    {children}
+  </AuthContext.Provider>;
 }

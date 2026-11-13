@@ -16,14 +16,13 @@ function getInitials(name = '') {
 export default function Profile() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
-  const { answers, totalQuestions, completed, getResults, reset } = useAssessment();
+  const { answers, totalQuestions, result } = useAssessment();
 
   const answeredCount = Object.keys(answers).length;
-  const isComplete = completed && totalQuestions > 0 && answeredCount >= totalQuestions;
-  const focus = isComplete ? getResults().focus : null;
+  const isComplete = Boolean(result);
+  const focus = result?.scores?.find((s) => s.competency_id === result.focus_competency_id);
 
   function handleLogout() {
-    reset(); // evita que o próximo usuário veja as respostas deste
     clearCompleted();
     navigate('/login', {
       replace: true,
@@ -39,11 +38,11 @@ export default function Profile() {
       <main className="w-full max-w-3xl mx-auto px-8 py-8 pb-24">
         <div className="flex items-center gap-4 mb-8">
           <div className="w-16 h-16 rounded-full bg-purple-100 text-purple-800 flex items-center justify-center text-xl font-semibold">
-            {getInitials(user.name)}
+            {getInitials(user?.name)}
           </div>
           <div>
-            <h1 className="text-lg font-bold text-gray-900">{user.name}</h1>
-            <p className="text-sm text-gray-500">{user.email}</p>
+            <h1 className="text-lg font-bold text-gray-900">{user?.name}</h1>
+            <p className="text-sm text-gray-500">{user?.email}</p>
           </div>
         </div>
 
@@ -74,7 +73,7 @@ export default function Profile() {
             <div>
               <p className="text-sm font-medium text-gray-800">Avaliação completa</p>
               <p className="text-xs text-gray-500 mt-1">
-                Foco principal: {focus.title}
+                Foco principal: {focus?.name}
               </p>
               <button
                 onClick={() => navigate('/resultado')}

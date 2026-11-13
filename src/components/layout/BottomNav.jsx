@@ -12,15 +12,17 @@ const items = [
 ];
 
 export default function BottomNav() {
-  const { answers, totalQuestions, completed } = useAssessment();
   const { pathname } = useLocation();
+  const { result } = useAssessment();
+  const hasResult = Boolean(result);
 
+  // Sem barra nas telas de entrada.
   if (HIDDEN_ON.includes(pathname)) return null;
 
-  // Avaliação completa = concluída e com todas as perguntas respondidas.
-  const hasResult =
-    completed && totalQuestions > 0 && Object.keys(answers).length >= totalQuestions;
-  const visibleItems = items.filter((item) => !(item.hideWhenComplete && hasResult));
+  // A avaliação é feita uma única vez: depois do resultado, "Avaliar" some.
+  const visibleItems = items.filter(
+    ({ hideWhenComplete }) => !(hideWhenComplete && hasResult)
+  );
 
   return (
     <nav

@@ -1,59 +1,39 @@
-import { lazy, Suspense } from 'react';
-import { Navigate, Routes, Route } from 'react-router-dom';
+import { Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { useAuth } from './hooks/useAuth';
+import RequireAuth from './components/auth/RequireAuth';
 import { AssessmentProvider } from './context/AssessmentContext';
 import BottomNav from './components/layout/BottomNav';
-import ProtectedRoute from './components/common/ProtectedRoute';
 import Home from './pages/Home';
+import Assessment from './pages/Assessment';
+import Results from './pages/Results';
+import Recommendations from './pages/Recommendations';
+import Challenge from './pages/Challenge';
+import Progress from './pages/Progress';
+import Profile from './pages/Profile';
+import HowItWorks from './pages/HowItWorks';
 import Login from './pages/Login';
-import Register from './pages/Register';
-import ErrorBoundary from './components/common/ErrorBoundary';
 
-const Assessment = lazy(() => import('./pages/Assessment'));
-const Results = lazy(() => import('./pages/Results'));
-const Recommendations = lazy(() => import('./pages/Recommendations'));
-const Challenge = lazy(() => import('./pages/Challenge'));
-const Progress = lazy(() => import('./pages/Progress'));
-const Profile = lazy(() => import('./pages/Profile'));
-const HowItWorks = lazy(() => import('./pages/HowItWorks'));
-const NotFound = lazy(() => import('./pages/NotFound'));
-
-function PageFallback() {
+function Application() {
+  const { user } = useAuth();
   return (
-    <div className="flex min-h-[50vh] items-center justify-center text-gray-500">
-      Carregando...
-    </div>
+    <AssessmentProvider key={user?.id || 'guest'}>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/avaliacao" element={<RequireAuth><Assessment /></RequireAuth>} />
+        <Route path="/resultado" element={<RequireAuth><Results /></RequireAuth>} />
+        <Route path="/recomendacoes" element={<Recommendations />} />
+        <Route path="/desafio" element={<Challenge />} />
+        <Route path="/progresso" element={<Progress />} />
+        <Route path="/perfil" element={<RequireAuth><Profile /></RequireAuth>} />
+        <Route path="/como-funciona" element={<HowItWorks />} />
+        <Route path="/entrar" element={<Login />} />
+      </Routes>
+      <BottomNav />
+    </AssessmentProvider>
   );
 }
 
-function App() {
-  return (
-    <AuthProvider>
-      <AssessmentProvider>
-        <ErrorBoundary>
-          <Suspense fallback={<PageFallback />}>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/entrar" element={<Navigate to="/login" replace />} />
-              <Route path="/cadastro" element={<Register />} />
-              <Route path="/como-funciona" element={<HowItWorks />} />
-              <Route path="*" element={<NotFound />} />
-              <Route element={<ProtectedRoute />}>
-                <Route path="/avaliacao" element={<Assessment />} />
-                <Route path="/resultado" element={<Results />} />
-                <Route path="/recomendacoes" element={<Recommendations />} />
-                <Route path="/desafio/:id" element={<Challenge />} />
-                <Route path="/progresso" element={<Progress />} />
-                <Route path="/perfil" element={<Profile />} />
-              </Route>
-            </Routes>
-          </Suspense>
-        </ErrorBoundary>
-        <BottomNav />
-      </AssessmentProvider>
-    </AuthProvider>
-  );
+export default function App() {
+  return <AuthProvider><Application /></AuthProvider>;
 }
-
-export default App;

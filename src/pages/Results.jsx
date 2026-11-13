@@ -1,104 +1,70 @@
-import { useLocation, useNavigate } from 'react-router-dom';
-import CompetencyBar from '../components/results/CompetencyBar';
-import { useAssessment } from '../hooks/useAssessment';
-import Button from '../components/common/Button';
-import Card from '../components/common/Card';
-import EmptyState from '../components/common/EmptyState';
-import PageWrapper from '../components/layout/PageWrapper';
+import { useNavigate } from 'react-router-dom';
 import Header from '../components/layout/Header';
-import CompetencyRadar from '../components/results/CompetencyRadar';
-import LoadingState from '../components/common/LoadingState';
-import ErrorState from '../components/common/ErrorState';
+import CompetencyBar from '../components/results/CompetencyBar';
+import { COMPETENCIES } from '../data/competencies';
+import { useAssessment } from '../hooks/useAssessment';
 
 export default function Results() {
   const navigate = useNavigate();
-  const location = useLocation();
-  const { getResults, answers, totalQuestions, loading, error } = useAssessment();
-  const isDemoMode = new URLSearchParams(location.search).get('demo') === 'happy';
+  const { result, reset, loading, error, retry } = useAssessment();
 
-  if (loading) {
+  if (loading || error) return <div className="min-h-screen bg-white"><Header />
+    <main className="max-w-md mx-auto px-5 py-8">
+      <p role={error ? 'alert' : 'status'}>{loading ? 'Carregando resultado…' : error}</p>
+      {!loading && <div className="mt-4 space-x-4"><button onClick={retry} className="text-purple-800">Tentar novamente</button><button onClick={() => { reset(); navigate('/avaliacao'); }} className="text-purple-800">Recomeçar avaliação</button></div>}
+    </main>
+  </div>;
+
+  if (!result) {
     return (
       <div className="min-h-screen bg-white">
         <Header />
-        <PageWrapper>
-          <LoadingState message="Carregando resultado..." />
-        </PageWrapper>
+        <main className="w-full max-w-md mx-auto px-5 py-8">
+          <h1 className="text-xl font-bold text-gray-900 mb-2">
+            Nenhuma avaliação encontrada
+          </h1>
+          <p className="text-gray-500 mb-6 text-sm">
+            Faça a avaliação para visualizar seu resultado.
+          </p>
+          <button
+            onClick={() => navigate('/avaliacao')}
+            className="w-full bg-purple-800 hover:bg-purple-900 text-white font-medium py-4 rounded-xl transition"
+          >
+            Iniciar avaliação →
+          </button>
+        </main>
       </div>
     );
   }
 
-  if (error) {
-    return (
-      <div className="min-h-screen bg-white">
-        <Header />
-        <PageWrapper>
-          <ErrorState
-            title="Não foi possível carregar o resultado"
-            description="Tente novamente em instantes."
-            onRetry={() => window.location.reload()}
-          />
-        </PageWrapper>
-      </div>
-    );
-  }
-
-  const answeredCount = Object.keys(answers).length;
-  const isComplete = totalQuestions > 0 && answeredCount >= totalQuestions;
-
-  if (!isComplete) {
-    const inProgress = answeredCount > 0;
-    return (
-      <div className="min-h-screen bg-white">
-        <Header />
-        <PageWrapper>
-          <EmptyState
-            title={inProgress ? 'Avaliação incompleta' : 'Nenhuma avaliação encontrada'}
-            description={
-              inProgress
-                ? `Você respondeu ${answeredCount} de ${totalQuestions} perguntas. Termine para ver seu resultado.`
-                : 'Faça a avaliação para visualizar seu resultado.'
-            }
-            actionLabel={inProgress ? 'Continuar avaliação →' : 'Iniciar avaliação →'}
-            onAction={() => navigate('/avaliacao')}
-          />
-        </PageWrapper>
-      </div>
-    );
-  }
-
-  const { results, focus } = getResults();
+  const results = result.scores.map((score) => ({
+    ...COMPETENCIES[score.code],
+    id: score.competency_id,
+    title: score.name,
+    percent: score.normalized_score,
+    level: score.level_number,
+    levelLabel: score.level,
+  }));
+  const focus = results.find((score) => score.id === result.focus_competency_id);
 
   return (
     <div className="min-h-screen bg-white">
       <Header />
-      <PageWrapper>
-        {isDemoMode && (
-          <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
-            <p className="font-semibold">Caminho feliz de demonstração</p>
-            <p className="mt-1 text-xs text-emerald-700">
-              Fluxo simulado para apresentar o resultado completo da avaliação.
-            </p>
-          </div>
-        )}
 
+      <main className="w-full max-w-md mx-auto px-5 py-8">
         <h1 className="text-xl font-bold text-gray-900 mb-1">Seu resultado</h1>
         <p className="text-gray-500 text-sm mb-6">
-          Confira seu desempenho em cada competência.
+          Confira seu desempenho nas três competências.
         </p>
 
-        <Card className="px-4 mb-6">
+        <div className="border border-gray-100 rounded-xl px-4 mb-6">
           {results.map((r) => (
             <CompetencyBar key={r.id} {...r} />
           ))}
-        </Card>
-
-        <Card className="mb-6">
-          <h2 className="font-semibold text-gray-900 mb-2">Mapa de competências</h2>
-          <CompetencyRadar results={results} />
-        </Card>
+        </div>
 
         <div className="bg-amber-50 border border-amber-100 rounded-xl p-4 mb-6">
-          <span className="text-amber-700 text-sm font-medium">⭐ Foco principal</span>
+          <span className="text-amber-600 text-sm font-medium">⭐ Foco principal</span>
           <h3 className="font-semibold text-gray-900 mt-1 text-sm">{focus.title}</h3>
           <p className="text-xs text-gray-600 mt-1">
             Esta competência apresenta maior oportunidade de desenvolvimento no momento.
@@ -106,13 +72,23 @@ export default function Results() {
         </div>
 
         <div className="space-y-3">
-          <Button
+          <button
             onClick={() => navigate('/recomendacoes')}
+            className="w-full bg-purple-800 hover:bg-purple-900 text-white font-medium py-4 rounded-xl transition"
           >
             Ver recomendações →
-          </Button>
+          </button>
+          <button
+            onClick={() => {
+              reset();
+              navigate('/avaliacao');
+            }}
+            className="w-full border border-gray-200 text-gray-600 font-medium py-3 rounded-xl transition"
+          >
+            Refazer
+          </button>
         </div>
-      </PageWrapper>
+      </main>
     </div>
   );
 }

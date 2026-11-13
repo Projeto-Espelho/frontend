@@ -22,7 +22,7 @@ function formatDate(iso) {
 
 export default function Progress() {
   const navigate = useNavigate();
-  const { answers, totalQuestions, completed: assessmentDone, getResults, loading, error } = useAssessment();
+  const { result, loading, error, retry } = useAssessment();
 
   const completed = useMemo(() => loadCompleted(), []);
   const stats = useMemo(() => computeStats(completed), [completed]);
@@ -31,9 +31,18 @@ export default function Progress() {
     [completed]
   );
 
-  const hasResult =
-    assessmentDone && totalQuestions > 0 && Object.keys(answers).length >= totalQuestions;
-  const results = hasResult ? getResults().results : [];
+  const hasResult = Boolean(result);
+  // `id` usa o código da competência (mesma chave de COMPETENCIES e do radar).
+  const results = hasResult
+    ? result.scores.map((score) => ({
+        ...COMPETENCIES[score.code],
+        id: score.code ?? score.competency_id,
+        title: score.name,
+        percent: score.normalized_score,
+        level: score.level_number,
+        levelLabel: score.level,
+      }))
+    : [];
 
   const goalPercent = Math.min(100, Math.round((stats.thisWeek / WEEKLY_GOAL) * 100));
   const goalReached = stats.thisWeek >= WEEKLY_GOAL;
@@ -56,8 +65,8 @@ export default function Progress() {
         <main className="max-w-3xl mx-auto px-8 py-12 pb-24">
           <ErrorState
             title="Não foi possível carregar o progresso"
-            description="Tente novamente em instantes."
-            onRetry={() => window.location.reload()}
+            description={error}
+            onRetry={retry}
           />
         </main>
       </div>
@@ -69,7 +78,7 @@ export default function Progress() {
       <Header />
       <main className="max-w-3xl mx-auto px-8 py-12 pb-24">
         <h1 className="text-2xl font-bold text-gray-900">Meu progresso</h1>
-        <p className="text-gray-500 mt-1">Acompanhe sua evolução nas competências.</p>
+        <p className="text-gray-500 mt-1">Acompanhe sua evolução nas competências. As atividades concluídas ficam salvas só neste aparelho.</p>
 
         <section className="mt-7 border border-gray-200 rounded-xl p-6">
           <h2 className="font-semibold text-gray-900 mb-4">Evolução nas competências</h2>

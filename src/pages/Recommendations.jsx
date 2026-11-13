@@ -24,17 +24,11 @@ export default function Recommendations() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
-  const { answers, totalQuestions, completed, getResults } = useAssessment();
+  const { result } = useAssessment();
 
-  // Foco principal do resultado (só existe com a avaliação completa).
-  const isComplete =
-    completed && totalQuestions > 0 && Object.keys(answers).length >= totalQuestions;
-  const focus = isComplete ? getResults().focus : null;
-  const focusKey = focus
-    ? focus.id ??
-      Object.keys(COMPETENCIES).find((key) => COMPETENCIES[key].title === focus.title) ??
-      null
-    : null;
+  // Foco principal vem do resultado oficial (backend); `code` bate com as chaves das atividades.
+  const focusScore = result?.scores?.find((s) => s.competency_id === result.focus_competency_id);
+  const focusKey = focusScore?.code ?? null;
 
   const doneIds = useMemo(
     () => new Set(loadCompleted().map((item) => String(item.activityId))),
@@ -81,7 +75,7 @@ export default function Recommendations() {
       <main className="max-w-3xl mx-auto px-8 py-12 pb-24">
         <h1 className="text-2xl font-bold text-gray-900">Atividades recomendadas para você</h1>
         <p className="text-gray-500 mt-1 mb-8">
-          Selecionamos estas atividades com base no seu resultado.
+          Atividades de demonstração, ordenadas pelo seu foco principal. As recomendações personalizadas do backend estarão disponíveis em breve.
         </p>
 
         {loading && <LoadingState message="Carregando atividades..." />}
