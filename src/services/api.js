@@ -39,10 +39,19 @@ export function apiErrorMessage(error) {
   if (!error.response) return 'Não foi possível conectar à API. Verifique sua conexão e tente novamente.';
   const status = error.response.status;
   const detail = error.response.data?.detail;
+  const unavailableAssessment = 'O questionário desta avaliação não é compatível com a versão atual. Se o erro continuar ao recomeçar, o responsável pelo ambiente precisa verificar a configuração.';
   const messages = {
     'Invalid email or password': 'E-mail ou senha incorretos.',
     'Email already registered': 'Este e-mail já está cadastrado.',
     'No published assessment available': 'Nenhuma avaliação está disponível no momento.',
+    'Assessment is not the official version; run the official seed on a clean database': unavailableAssessment,
+    'Official assessment requires exactly the 27 official questions': unavailableAssessment,
+    'Official assessment questions must be active and required': unavailableAssessment,
+    'Official assessment questions require exactly four options with values 0..3': unavailableAssessment,
+    'Official assessment requires exactly one competency per question': unavailableAssessment,
+    'Invalid Official assessment competency association, weight or reverse scoring': unavailableAssessment,
+    'Official assessment requires three questions for each of the nine competencies': unavailableAssessment,
+    'Result does not match the official assessment': 'Este resultado pertence a uma avaliação incompatível com a versão atual. Faça uma nova avaliação.',
     'All 27 required questions must be answered': 'Responda todas as perguntas obrigatórias.',
     'Assessment session is not in progress': 'Esta avaliação já foi encerrada. Atualize a página para consultar o resultado.',
     'Complete earlier required steps first': 'Conclua as etapas obrigatórias anteriores antes de continuar.',

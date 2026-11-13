@@ -150,7 +150,7 @@ export function AssessmentProvider({ children }) {
     setReload((value) => value + 1);
     // Keep the last completed result: a new assessment is a separate session.
   }
-  function retry() { setLoading(true); setResultLoading(true); setResultError(''); setReload((value) => value + 1); }
+  function retry() { setLoading(true); setError(''); setResultLoading(true); setResultError(''); setReload((value) => value + 1); }
 
   return <AssessmentContext.Provider value={{
     currentQuestion, currentIndex, totalQuestions: questions.length,

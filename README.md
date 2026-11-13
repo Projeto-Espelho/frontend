@@ -16,6 +16,14 @@ Use `npm install` apenas quando necessário. Acesse `http://localhost:5173`. `VI
 
 A API deve usar uma base já preparada para a avaliação oficial: Assessment Version 1, 27 questões e nove competências. Consulte a [documentação do backend](../backend/docs/implementation/SoftSkills_Lab_Implementacao.md) para preparar seu ambiente. A integração do frontend não migra nem altera bancos, seeds ou catálogo. A base antiga do protótipo não é compatível com a avaliação oficial.
 
+Neste ambiente local, o banco oficial preparado é `softskills_official_dev`. O `.env` do backend ainda aponta para `softskills`, a base antiga. Em outro terminal, na pasta `backend`, inicie explicitamente:
+
+```bash
+POSTGRES_DB=softskills_official_dev .venv/bin/python -m uvicorn app.main:app --reload --port 8000
+```
+
+Se já houver uma API na porta 8000, encerre-a antes com `Ctrl+C`. Um 409 com detalhe `Official assessment requires exactly the 27 official questions` indica um questionário incompatível no banco consultado; tentar novamente ou limpar o rascunho não corrige o catálogo. Após trocar de banco, entre novamente e cadastre a conta se ela existir apenas na base antiga. A troca não migra nem apaga contas ou histórico.
+
 ## Rotas
 
 | Rota | Conteúdo | Acesso |
