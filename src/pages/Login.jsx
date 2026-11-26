@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { register } from '../services/authService';
 import Header from '../components/layout/Header';
 import { useAuth } from '../hooks/useAuth';
-import { api, apiErrorMessage } from '../services/api';
+import { apiErrorMessage } from '../services/api';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -23,7 +24,7 @@ export default function Login() {
     setMessage('');
     try {
       if (registering) {
-        await api.post('/auth/register', { name, email, password });
+        await register({ name, email, password });
         setRegistering(false);
       }
       await login(email, password, remember);
@@ -38,7 +39,7 @@ export default function Login() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Header />
+      <Header compact />
       <main className="flex justify-center px-6 py-12 md:py-20">
         <section className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">
           <div className="mb-8 text-center">
@@ -57,7 +58,7 @@ export default function Login() {
               <input id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="voce@email.com" required className="w-full rounded-lg border border-gray-300 px-3 py-3 text-sm outline-none transition focus:border-purple-600 focus:ring-2 focus:ring-purple-100" />
             </div>
             <div>
-              <div className="mb-2 flex items-center justify-between"><label htmlFor="password" className="block text-sm font-medium text-gray-700">Senha</label><button type="button" onClick={() => setMessage('A recuperação de senha será conectada ao backend depois.')} className="text-xs font-medium text-purple-700">Esqueci minha senha</button></div>
+              <div className="mb-2 flex items-center justify-between"><label htmlFor="password" className="block text-sm font-medium text-gray-700">Senha</label><button type="button" onClick={() => setMessage('A recuperação de senha ainda não está disponível.')} className="text-xs font-medium text-purple-700">Esqueci minha senha</button></div>
               <input id="password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Digite sua senha" required autoComplete={registering ? 'new-password' : 'current-password'} className="w-full rounded-lg border border-gray-300 px-3 py-3 text-sm outline-none transition focus:border-purple-600 focus:ring-2 focus:ring-purple-100" />
             </div>
             <label className="flex items-center gap-2 text-sm text-gray-600"><input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} className="h-4 w-4 accent-purple-700" /> Lembrar de mim</label>

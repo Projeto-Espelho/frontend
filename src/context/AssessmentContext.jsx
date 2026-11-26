@@ -1,86 +1,108 @@
 import { useEffect, useRef, useState } from 'react';
 import { AssessmentContext } from '../hooks/useAssessment';
 import { useAuth } from '../hooks/useAuth';
-import { api, apiErrorMessage } from '../services/api';
-
-function readDraft(key) {
-  try { return JSON.parse(sessionStorage.getItem(key)) || {}; }
-  catch { return {}; }
-}
+import { apiErrorMessage } from '../services/api';
+import * as service from '../services/assessmentService';
+import { readDraft, saveDraft, clearDraft, readResultReference, saveResultReference, clearResultReference } from '../utils/assessmentStorage';
 
 export function AssessmentProvider({ children }) {
   const { user } = useAuth();
-  const storageKey = `softskills-assessment:${user?.id || 'guest'}`;
-  const initial = useRef(readDraft(storageKey));
-  const [sessionId, setSessionId] = useState(() => readDraft(storageKey).sessionId || null);
+  const userId = user?.id;
+  const [sessionId, setSessionId] = useState(() => userId ? readDraft(userId).sessionId || null : null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState({});
   const [assessment, setAssessment] = useState(null);
   const [result, setResult] = useState(null);
-  const [loading, setLoading] = useState(Boolean(user));
+  const [assessmentCompleted, setAssessmentCompleted] = useState(false);
+  const [loading, setLoading] = useState(Boolean(userId));
+  const [resultLoading, setResultLoading] = useState(Boolean(userId));
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [resultError, setResultError] = useState('');
   const [reload, setReload] = useState(0);
   const busy = useRef(false);
+  const alive = useRef(false);
 
   useEffect(() => {
-    if (!user) return;
+    if (!userId) return;
+    alive.current = true;
     let cancelled = false;
-    async function load() {
+    const saved = readDraft(userId);
+    const reference = readResultReference(userId);
+    async function restoreResult() {
       try {
-        const saved = initial.current;
+        if (reference) {
+          const data = await service.getResult(reference.sessionId);
+          if (data.id !== reference.resultId) throw new Error('Invalid result reference');
+          if (!cancelled) { setResult(data); setResultError(''); }
+        }
+      } catch (failure) {
+        if (!cancelled) {
+          setResultError(apiErrorMessage(failure));
+          if (failure.response?.status === 404) { clearResultReference(userId); setResult(null); }
+        }
+      } finally { if (!cancelled) setResultLoading(false); }
+    }
+    async function restoreAssessment() {
+      try {
         let questionnaire;
-        let restoredAnswers = {};
-        let restoredResult = null;
+        let restored = {};
+        let completed = false;
         if (saved.sessionId) {
-          const { data } = await api.get(`/assessments/${saved.sessionId}`);
-          questionnaire = data.assessment;
-          restoredAnswers = Object.fromEntries(data.responses.map((r) => [r.question_id, r.option_id]));
-          if (data.status === 'completed') {
-            restoredResult = (await api.get(`/assessments/${saved.sessionId}/result`)).data;
+          const detail = await service.getAssessment(saved.sessionId);
+          questionnaire = detail.assessment;
+          restored = Object.fromEntries(detail.responses.map((r) => [r.question_id, r.option_id]));
+          completed = detail.status === 'completed';
+          if (completed) {
+            const data = await service.getResult(saved.sessionId);
+            if (!cancelled) { setResult(data); saveResultReference(userId, data); setResultError(''); }
           }
         } else {
-          questionnaire = (await api.get('/assessments/active')).data;
+          questionnaire = await service.getActiveAssessment();
         }
-        // Keep an unsent selection only when its IDs still belong to this questionnaire.
-        for (const question of questionnaire.questions) {
-          const optionId = saved.answers?.[question.id];
-          if (question.options.some((option) => option.id === optionId)) restoredAnswers[question.id] = optionId;
+        if (!completed) {
+          for (const question of questionnaire.questions) {
+            const optionId = saved.answers?.[question.id];
+            if (question.options.some((o) => o.id === optionId)) restored[question.id] = optionId;
+          }
         }
         if (!cancelled) {
           setAssessment(questionnaire);
-          setAnswers(restoredAnswers);
+          setSessionId(saved.sessionId || null);
+          setAnswers(restored);
           const index = Number.isInteger(saved.currentIndex) ? saved.currentIndex : 0;
           setCurrentIndex(Math.max(0, Math.min(index, questionnaire.questions.length - 1)));
-          setResult(restoredResult);
+          setAssessmentCompleted(completed);
           setError('');
         }
-      } catch (failure) {
-        if (!cancelled) setError(apiErrorMessage(failure));
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
+      } catch (failure) { if (!cancelled) setError(apiErrorMessage(failure)); }
+      finally { if (!cancelled) setLoading(false); }
     }
-    load();
-    return () => { cancelled = true; };
-  }, [user, reload]);
+    // Separate errors: unavailable questionnaire must not hide an existing result/history.
+    restoreResult().then(() => { if (!cancelled) restoreAssessment(); });
+    return () => { cancelled = true; alive.current = false; };
+  }, [userId, reload]);
 
   useEffect(() => {
-    if (!user || loading || !assessment) return;
-    try { sessionStorage.setItem(storageKey, JSON.stringify({ sessionId, currentIndex, answers })); }
-    catch { /* The API remains the source of persisted responses. */ }
-  }, [user, loading, assessment, storageKey, sessionId, currentIndex, answers]);
+    if (userId && !loading && assessment) saveDraft(userId, { sessionId, currentIndex, answers });
+  }, [userId, loading, assessment, sessionId, currentIndex, answers]);
 
   const questions = assessment?.questions || [];
   const currentQuestion = questions[currentIndex];
   const isLastQuestion = currentIndex === questions.length - 1;
-
   function selectAnswer(optionId) {
-    if (submitting) return;
+    if (submitting || !currentQuestion) return;
     setAnswers((previous) => ({ ...previous, [currentQuestion.id]: optionId }));
     setError('');
   }
-
+  function acceptResult(data) {
+    if (!alive.current) return false;
+    setResult(data);
+    setResultError('');
+    setAssessmentCompleted(true);
+    saveResultReference(userId, data);
+    return true;
+  }
   async function goNext() {
     if (busy.current || !currentQuestion) return false;
     busy.current = true;
@@ -89,73 +111,52 @@ export function AssessmentProvider({ children }) {
     let id = sessionId;
     try {
       if (!id) {
-        const { data } = await api.post('/assessments/start');
+        const data = await service.startAssessment();
+        if (!alive.current) return false;
         id = data.id;
         setSessionId(id);
-        // Save the session immediately so a later network failure can be recovered.
-        initial.current = { sessionId: id, currentIndex, answers };
-        try { sessionStorage.setItem(storageKey, JSON.stringify(initial.current)); } catch { /* optional cache */ }
+        saveDraft(userId, { sessionId: id, currentIndex, answers });
         if (data.assessment_version_id !== assessment.id) {
-          setAssessment(null);
-          const detail = (await api.get(`/assessments/${id}`)).data;
-          setAssessment(detail.assessment);
-          setAnswers({});
-          setCurrentIndex(0);
+          const detail = await service.getAssessment(id);
+          if (!alive.current) return false;
+          setAssessment(detail.assessment); setAnswers({}); setCurrentIndex(0);
+          saveDraft(userId, { sessionId: id, currentIndex: 0, answers: {} });
           setError('A avaliação foi atualizada. Responda a versão disponível agora.');
           return false;
         }
       }
       const responses = Object.entries(answers).map(([question_id, option_id]) => ({ question_id, option_id }));
-      if (responses.length) await api.post(`/assessments/${id}/responses`, { responses });
-      if (isLastQuestion) {
-        const { data } = await api.post(`/assessments/${id}/complete`);
-        setResult(data);
-        return true;
-      }
+      if (responses.length) await service.submitResponses(id, responses);
+      if (!alive.current) return false;
+      if (isLastQuestion) return acceptResult(await service.completeAssessment(id));
       setCurrentIndex((index) => index + 1);
       return false;
     } catch (failure) {
-      // A completion may have committed even if its HTTP response was lost.
-      if (id) {
-        try {
-          const { data } = await api.get(`/assessments/${id}/result`);
-          setResult(data);
-          return true;
-        } catch { /* In-progress sessions keep the current answers for retry. */ }
+      if (!alive.current) return false;
+      // Recover a committed completion whose response was lost, without calculating locally.
+      if (id && failure.response?.status !== 401) {
+        try { return acceptResult(await service.getResult(id)); } catch { /* Still in progress. */ }
       }
-      setError(apiErrorMessage(failure));
+      if (alive.current) setError(apiErrorMessage(failure));
       return false;
-    } finally {
-      busy.current = false;
-      setSubmitting(false);
-    }
+    } finally { busy.current = false; if (alive.current) setSubmitting(false); }
   }
-
   function goBack() { if (!submitting) setCurrentIndex((index) => Math.max(0, index - 1)); }
-
   function reset() {
-    initial.current = {};
-    sessionStorage.removeItem(storageKey);
-    setSessionId(null);
-    setCurrentIndex(0);
-    setAnswers({});
-    setResult(null);
-    setAssessment(null);
-    setError('');
-    setLoading(true);
+    if (busy.current) return;
+    clearDraft(userId);
+    setSessionId(null); setCurrentIndex(0); setAnswers({}); setAssessmentCompleted(false);
+    setAssessment(null); setError(''); setLoading(true);
     setReload((value) => value + 1);
+    // Keep the last completed result: a new assessment is a separate session.
   }
-
-  function retry() {
-    initial.current = readDraft(storageKey);
-    setLoading(true);
-    setReload((value) => value + 1);
-  }
+  function retry() { setLoading(true); setError(''); setResultLoading(true); setResultError(''); setReload((value) => value + 1); }
 
   return <AssessmentContext.Provider value={{
     currentQuestion, currentIndex, totalQuestions: questions.length,
     progress: questions.length ? Math.round(((currentIndex + 1) / questions.length) * 100) : 0,
     isLastQuestion, answers, selectedOption: answers[currentQuestion?.id] || null,
-    selectAnswer, goNext, goBack, reset, retry, result, loading, submitting, error,
+    selectAnswer, goNext, goBack, reset, retry, result, resultId: result?.id || null,
+    assessmentCompleted, loading, resultLoading, submitting, error, resultError,
   }}>{children}</AssessmentContext.Provider>;
 }

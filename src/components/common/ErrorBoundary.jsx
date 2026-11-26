@@ -18,7 +18,7 @@ export default class ErrorBoundary extends Component {
       <div role="alert" className="min-h-screen bg-white px-8 py-16 text-center">
         <h1 className="text-xl font-bold text-gray-900">Algo deu errado</h1>
         <p className="mt-2 text-sm text-gray-500">
-          Ocorreu um erro inesperado. Suas respostas e atividades salvas não foram perdidas.
+          Ocorreu um erro inesperado. Recarregue para recuperar os dados enviados. Respostas ainda não enviadas podem precisar ser preenchidas novamente.
         </p>
         <button
           onClick={() => window.location.assign('/')}

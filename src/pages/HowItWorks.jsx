@@ -8,7 +8,7 @@ const STEPS = [
   ['2', 'Diagnóstico', 'Analisamos suas respostas e identificamos seus pontos fortes e oportunidades de melhoria.'],
   ['3', 'Recomendações', 'Indicamos atividades personalizadas para desenvolver as habilidades que você precisa.'],
   ['4', 'Prática', 'Você realiza os desafios e aplica os aprendizados na prática.'],
-  ['5', 'Evolução', 'Acompanhe seu progresso e veja sua evolução crescer a cada atividade.'],
+  ['5', 'Evolução', 'Acompanhe suas práticas e faça novas avaliações para observar mudanças nas competências.'],
 ];
 
 export default function HowItWorks() {

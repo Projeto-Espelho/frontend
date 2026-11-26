@@ -1,163 +1,54 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/layout/Header';
+import PageWrapper from '../components/layout/PageWrapper';
 import LoadingState from '../components/common/LoadingState';
 import ErrorState from '../components/common/ErrorState';
-import { getActivities } from '../services/activityService';
-import { COMPETENCIES } from '../data/competencies';
+import EmptyState from '../components/common/EmptyState';
+import { generateRecommendations, startActivity } from '../services/recommendationService';
+import { apiErrorMessage, getToken } from '../services/api';
 import { useAssessment } from '../hooks/useAssessment';
-import { loadCompleted } from '../utils/completedActivities';
+import { useRemoteResource } from '../hooks/useRemoteResource';
 
-const DIFFICULTY_LABEL = {
-  facil: 'Fácil',
-  medio: 'Médio',
-  dificil: 'Difícil',
-};
-
-function competencyTitle(key) {
-  return COMPETENCIES[key]?.title ?? key;
+function RecommendationList({ resultId }) {
+  const navigate = useNavigate();
+  const load = useCallback((config) => generateRecommendations(resultId, config), [resultId]);
+  const { data: run, loading, error, retry } = useRemoteResource(load);
+  const [starting, setStarting] = useState(null);
+  const [actionError, setActionError] = useState('');
+  const busy = useRef(false);
+  async function start(itemId) {
+    if (busy.current) return;
+    busy.current = true; setStarting(itemId); setActionError('');
+    const token = getToken();
+    try {
+      const attempt = await startActivity(itemId);
+      if (token === getToken()) navigate(`/desafio/${attempt.id}`);
+    } catch (failure) { setActionError(apiErrorMessage(failure)); }
+    finally { busy.current = false; setStarting(null); }
+  }
+  if (loading) return <LoadingState message="Preparando recomendações…" />;
+  if (error) return <ErrorState description={error} onRetry={retry} />;
+  if (!run.items.length) return <EmptyState title="Nenhuma atividade disponível para esta avaliação" description="Ainda não há uma atividade disponível para o seu nível nas competências priorizadas." actionLabel="Ver meu progresso" onAction={() => navigate('/progresso')} />;
+  return <>
+    {actionError && <ErrorState title="Não foi possível iniciar a atividade" description={actionError} />}
+    <div className="space-y-4 mt-4">{run.items.map((item) => <article key={item.id} className="rounded-2xl border border-purple-200 bg-purple-50 p-5">
+      <p className="text-sm font-medium text-purple-800">Prioridade {item.priority} · {item.competency.name}</p>
+      <h2 className="mt-2 text-lg font-bold text-gray-900">{item.activity.title}</h2>
+      {item.reason && <p className="mt-2 text-sm text-gray-700">{item.reason}</p>}
+      <p className="mt-3 text-sm text-gray-600">{item.activity.description}</p>
+      <p className="mt-3 text-sm text-gray-500">Nível {item.activity.level}{item.activity.difficulty && ` · ${item.activity.difficulty}`}{item.activity.estimated_minutes != null && ` · ${item.activity.estimated_minutes} min`}</p>
+      <button onClick={() => start(item.id)} disabled={Boolean(starting)} className="mt-4 w-full rounded-xl bg-purple-800 py-3 font-medium text-white disabled:opacity-50">{starting === item.id ? 'Iniciando…' : 'Começar atividade'}</button>
+    </article>)}</div>
+    <button className="mt-5 text-purple-800" disabled={Boolean(starting)} onClick={retry}>Atualizar recomendações</button>
+  </>;
 }
-
 export default function Recommendations() {
   const navigate = useNavigate();
-  const [activities, setActivities] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [reloadKey, setReloadKey] = useState(0);
-  const { result } = useAssessment();
-
-  // Foco principal vem do resultado oficial (backend); `code` bate com as chaves das atividades.
-  const focusScore = result?.scores?.find((s) => s.competency_id === result.focus_competency_id);
-  const focusKey = focusScore?.code ?? null;
-
-  const doneIds = useMemo(
-    () => new Set(loadCompleted().map((item) => String(item.activityId))),
-    []
-  );
-
-  function retry() {
-    setError('');
-    setLoading(true);
-    setReloadKey((key) => key + 1);
-  }
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function load() {
-      try {
-        const data = await getActivities();
-        if (!cancelled) setActivities(data);
-      } catch (err) {
-        if (!cancelled) setError(err.message || 'Não foi possível carregar as atividades.');
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
-
-    load();
-    return () => { cancelled = true; };
-  }, [reloadKey]);
-
-  // Ordem: atividades do foco principal, depois as demais, e as já concluídas por último.
-  const ordered = useMemo(() => {
-    const rank = (a) => (doneIds.has(String(a.id)) ? 2 : a.competency === focusKey ? 0 : 1);
-    return [...activities].sort((a, b) => rank(a) - rank(b));
-  }, [activities, focusKey, doneIds]);
-
-  const next = ordered.find((a) => !doneIds.has(String(a.id)));
-  const others = ordered.filter((a) => a !== next);
-  const allDone = ordered.length > 0 && !next;
-
-  return (
-    <div className="min-h-screen bg-white">
-      <Header />
-      <main className="max-w-3xl mx-auto px-8 py-12 pb-24">
-        <h1 className="text-2xl font-bold text-gray-900">Atividades recomendadas para você</h1>
-        <p className="text-gray-500 mt-1 mb-8">
-          Atividades de demonstração, ordenadas pelo seu foco principal. As recomendações personalizadas do backend estarão disponíveis em breve.
-        </p>
-
-        {loading && <LoadingState message="Carregando atividades..." />}
-
-        {error && (
-          <ErrorState
-            title="Não foi possível carregar as atividades"
-            description={error}
-            onRetry={retry}
-          />
-        )}
-
-        {!loading && !error && activities.length === 0 && (
-          <p className="text-sm text-gray-500">Nenhuma atividade disponível no momento.</p>
-        )}
-
-        {allDone && (
-          <p role="status" className="mb-8 rounded-xl bg-green-50 p-4 text-sm text-green-800">
-            Você concluiu todas as atividades disponíveis por enquanto. 🎉
-          </p>
-        )}
-
-        {next && (
-          <section aria-labelledby="next-activity" className="mb-8">
-            <h2 id="next-activity" className="text-sm font-medium text-gray-500 mb-3">
-              Sua próxima atividade
-            </h2>
-            <article className="rounded-2xl border-2 border-purple-200 bg-purple-50 p-5">
-              <p className="text-xs font-medium text-purple-700">
-                {competencyTitle(next.competency)}
-              </p>
-              <h3 className="mt-1 text-lg font-bold text-gray-900">{next.title}</h3>
-              <p className="mt-2 text-sm text-gray-700">{next.reason}</p>
-              <p className="mt-3 text-xs text-gray-500">
-                ◷ {next.duration} min &nbsp;·&nbsp; {DIFFICULTY_LABEL[next.difficulty] ?? next.difficulty}
-              </p>
-              <button
-                onClick={() => navigate(`/desafio/${next.id}`)}
-                className="mt-4 w-full rounded-xl bg-purple-800 py-3 font-medium text-white transition hover:bg-purple-900"
-              >
-                Começar atividade
-              </button>
-            </article>
-          </section>
-        )}
-
-        {others.length > 0 && (
-          <section aria-labelledby="other-activities">
-            <h2 id="other-activities" className="text-sm font-medium text-gray-500 mb-3">
-              Outras atividades
-            </h2>
-            <div className="space-y-3">
-              {others.map((activity) => (
-                <article
-                  key={activity.id}
-                  className="flex items-center gap-4 rounded-xl border border-gray-200 p-4"
-                >
-                  <div className="flex-1">
-                    <h3 className="font-semibold text-gray-900">
-                      {activity.title}
-                      {doneIds.has(String(activity.id)) && (
-                        <span className="ml-2 text-xs font-medium text-green-700">✓ Concluída</span>
-                      )}
-                    </h3>
-                    <p className="mt-1 text-sm text-gray-600">{competencyTitle(activity.competency)}</p>
-                    <p className="mt-2 text-xs text-gray-500">
-                      ◷ {activity.duration} min &nbsp;·&nbsp;{' '}
-                      {DIFFICULTY_LABEL[activity.difficulty] ?? activity.difficulty}
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => navigate(`/desafio/${activity.id}`)}
-                    className="border border-purple-200 text-purple-700 px-3 py-2 rounded-lg text-sm font-medium hover:bg-purple-50"
-                  >
-                    Ver detalhes
-                  </button>
-                </article>
-              ))}
-            </div>
-          </section>
-        )}
-      </main>
-    </div>
-  );
+  const { resultId, resultLoading, resultError, retry } = useAssessment();
+  return <div className="min-h-screen bg-white"><Header /><PageWrapper>
+    <h1 className="text-2xl font-bold text-gray-900">Atividades recomendadas para você</h1>
+    <p className="text-gray-500 mt-1 mb-6">Práticas selecionadas a partir do seu resultado e das atividades disponíveis.</p>
+    {resultLoading ? <LoadingState message="Carregando sua avaliação…" /> : resultError ? <ErrorState description={resultError} onRetry={retry} /> : resultId ? <RecommendationList key={resultId} resultId={resultId} /> : <EmptyState title="Nenhuma avaliação disponível neste navegador" description="Conclua uma avaliação para consultar suas recomendações." actionLabel="Fazer avaliação" onAction={() => navigate('/avaliacao')} />}
+  </PageWrapper></div>;
 }

@@ -1,45 +1,43 @@
 # SoftSkills Lab — Frontend
 
-Aplicação React + Vite + React Router + Tailwind, integrada à API FastAPI. O fluxo real é cadastro/login → questionário → respostas → resultado. O backend fornece os textos e calcula todas as pontuações, percentuais, níveis e foco.
+React + Vite + React Router + Tailwind + Recharts, integrado à API FastAPI oficial. Fluxo: cadastro/login → avaliação dinâmica de 27 questões → resultado com nove competências → recomendações → atividade por etapas → histórico.
+
+O backend calcula scores, níveis, prioridades, progresso e conclusão. Não há fallback para mocks.
 
 ## Executar
 
+Com as dependências instaladas:
+
 ```bash
-npm install
 npm run dev
 ```
 
-URL padrão: `http://localhost:5173`. A API usa `http://localhost:8000` por padrão. Para alterar, crie um `.env.local` com `VITE_API_URL` conforme `.env.example` e reinicie o Vite. A origem do frontend deve estar em `CORS_ORIGINS` no backend.
+Use `npm install` apenas quando necessário. Acesse `http://localhost:5173`. `VITE_API_URL`, exemplificado em `.env.example`, configura a única instância Axios; o padrão é `http://localhost:8000`. Para outra API, configure `.env.local` e reinicie o Vite. A origem do frontend precisa estar autorizada no backend.
 
-Antes de responder, execute as migrations e o seed no backend:
+A API deve usar uma base já preparada para a avaliação oficial: Assessment Version 1, 27 questões e nove competências. Consulte a [documentação do backend](../backend/docs/implementation/SoftSkills_Lab_Implementacao.md) para preparar seu ambiente. A integração do frontend não migra nem altera bancos, seeds ou catálogo. A base antiga do protótipo não é compatível com a avaliação oficial.
+
+Neste ambiente local, o banco oficial preparado é `softskills_official_dev`. O `.env` do backend ainda aponta para `softskills`, a base antiga. Em outro terminal, na pasta `backend`, inicie explicitamente:
 
 ```bash
-cd ../backend
-source .venv/bin/activate
-alembic upgrade head
-python -m app.seed
-uvicorn app.main:app --reload
+POSTGRES_DB=softskills_official_dev .venv/bin/python -m uvicorn app.main:app --reload --port 8000
 ```
 
-Não versione arquivos `.env`. Nenhuma dependência adicional foi necessária no frontend.
+Se já houver uma API na porta 8000, encerre-a antes com `Ctrl+C`. Um 409 com detalhe `Official assessment requires exactly the 27 official questions` indica um questionário incompatível no banco consultado; tentar novamente ou limpar o rascunho não corrige o catálogo. Após trocar de banco, entre novamente e cadastre a conta se ela existir apenas na base antiga. A troca não migra nem apaga contas ou histórico.
 
 ## Rotas
 
-| Rota | Uso |
-|---|---|
-| `/` | Apresentação e início |
-| `/entrar` | Login/cadastro pela API |
-| `/avaliacao` | Questionário real; exige login |
-| `/resultado` | Resultado persistido da sessão; exige login |
-| `/perfil` | Identidade real; demais informações demonstrativas; exige login |
-| `/recomendacoes`, `/desafio`, `/progresso` | Telas do protótipo, sem algoritmo/persistência nesta fase |
-| `/como-funciona` | Apresentação do fluxo |
-
-`src/services/api.js` centraliza Axios, Bearer e erros. `AuthContext` restaura `/users/me`; `AssessmentContext` carrega questionário/sessão, envia IDs e recebe o resultado. Os componentes e a aparência original foram preservados.
-
-O token usa `sessionStorage`, ou `localStorage` quando “Lembrar de mim” é marcado. O rascunho é por usuário e por aba, em `sessionStorage`. Ao recarregar, respostas salvas e resultado são consultados na API. O cache não contém resultados calculados nem pontuação das opções. Ao fechar a aba, o identificador local pode ser perdido; histórico de avaliações ainda não foi implementado.
-
-`src/data/competencies.js` contém somente metadados de apresentação. Perguntas/valores migraram para o seed do backend; `scoreCalculator.js` e a classificação local foram removidos. O progresso visual das perguntas continua sendo calculado na interface.
+| Rota | Conteúdo | Acesso |
+|---|---|---|
+| `/` | Apresentação das nove competências | Público |
+| `/entrar` | Cadastro e login | Público |
+| `/como-funciona` | Apresentação do fluxo | Público |
+| `/avaliacao` | Questionário e envio de IDs | Autenticado |
+| `/resultado` | Scores e foco retornados pela API | Autenticado |
+| `/recomendacoes` | RecommendationRun real, inclusive estado vazio | Autenticado |
+| `/desafio/:attemptId` | Execução da tentativa, respostas e progresso | Autenticado |
+| `/progresso` | Histórico real de tentativas | Autenticado |
+| `/perfil` | Identidade real e acesso à avaliação | Autenticado |
+| `*` | Página não encontrada | Público |
 
 ## Verificação
 
@@ -48,6 +46,12 @@ npm run lint
 npm run build
 ```
 
-Para o teste manual: acesse `/avaliacao` sem login, cadastre-se, responda as seis perguntas, recarregue durante o fluxo e depois no resultado. Escolher a primeira alternativa em todas as perguntas deve exibir 100% / 83% / 100%, com foco em resolução. “Refazer” inicia uma nova sessão; “Sair” remove a autenticação.
+Não foram criados nem executados testes automatizados nesta integração. A validação funcional foi feita na interface com Chrome local e API real. O fluxo ativo dos 5 Porquês usa cinco etapas, e o progresso vem integralmente do backend.
 
-Detalhes dos endpoints, testes de API, arquivos e decisões estão em `../backend/README.md` e `../backend/IMPLEMENTACAO.md`.
+## Persistência e limitações
+
+O JWT permanece em `sessionStorage` ou em `localStorage` com “Lembrar de mim”. A avaliação em andamento usa cache por usuário e por aba. Apenas os identificadores da última avaliação concluída ficam em `softskills:last_result:{user_id}`; os scores são consultados novamente na API. Respostas e progresso de atividades são persistidos exclusivamente no backend.
+
+Ainda não há endpoint de último resultado/histórico de avaliações. Outro dispositivo ou a limpeza do armazenamento local impedem recuperar automaticamente o resultado, mas não apagam o histórico de atividades. Apenas os 5 Porquês possuem conteúdo ativo; os outros cinco renderizadores seguem o contrato e aguardam atividades publicadas.
+
+Arquitetura, contratos, alterações, validações e pendências: [relatório completo da integração](docs/FRONTEND_INTEGRACAO_BACKEND.md).
