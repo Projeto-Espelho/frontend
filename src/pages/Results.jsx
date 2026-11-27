@@ -6,13 +6,13 @@ import CompetencyRadar from '../components/results/CompetencyRadar';
 import LoadingState from '../components/common/LoadingState';
 import ErrorState from '../components/common/ErrorState';
 import EmptyState from '../components/common/EmptyState';
-import { COMPETENCIES } from '../data/competencies';
+import { COMPETENCIES, findFocusScore } from '../data/competencies';
 import { useAssessment } from '../hooks/useAssessment';
 
 export default function Results() {
   const navigate = useNavigate();
   const { result, reset, resultLoading, resultError, retry } = useAssessment();
-  const focus = result?.scores.find((score) => score.competency_id === result.focus_competency_id);
+  const focus = result ? (result.scores.find((score) => score.competency_id === result.focus_competency_id) ?? findFocusScore(result.scores)) : null;
   return <div className="min-h-screen bg-white"><Header /><PageWrapper>
     <h1 className="text-2xl font-bold text-gray-900">Seu resultado</h1>
     <p className="text-gray-500 mt-1 mb-6">Confira seu desempenho nas competências avaliadas.</p>
