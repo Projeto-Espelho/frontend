@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { AssessmentContext } from '../hooks/useAssessment';
 import { useAuth } from '../hooks/useAuth';
-import { apiErrorMessage } from '../services/api';
+import { api, apiErrorMessage } from '../services/api';
 import * as service from '../services/assessmentService';
-import { readDraft, saveDraft, clearDraft, readResultReference, saveResultReference, clearResultReference } from '../utils/assessmentStorage';
+import { readDraft, saveDraft, clearDraft, saveResultReference, clearResultReference } from '../utils/assessmentStorage';
 
 export function AssessmentProvider({ children }) {
   const { user } = useAuth();
@@ -21,6 +21,7 @@ export function AssessmentProvider({ children }) {
   const [resultError, setResultError] = useState('');
   const [reload, setReload] = useState(0);
   const busy = useRef(false);
+  const freshAssessment = useRef(false);
   const alive = useRef(false);
 
   useEffect(() => {
@@ -28,14 +29,12 @@ export function AssessmentProvider({ children }) {
     alive.current = true;
     let cancelled = false;
     const saved = readDraft(userId);
-    const reference = readResultReference(userId);
+
     async function restoreResult() {
       try {
-        if (reference) {
-          const data = await service.getResult(reference.sessionId);
-          if (data.id !== reference.resultId) throw new Error('Invalid result reference');
-          if (!cancelled) { setResult(data); setResultError(''); }
-        }
+        const data = (await api.get('/assessments/latest-result')).data;
+        if (!cancelled && data) { setResult(data); saveResultReference(userId, data); setResultError(''); }
+
       } catch (failure) {
         if (!cancelled) {
           setResultError(apiErrorMessage(failure));
@@ -45,6 +44,8 @@ export function AssessmentProvider({ children }) {
     }
     async function restoreAssessment() {
       try {
+        const current = freshAssessment.current ? null : (await api.get('/assessments/current')).data;
+        if (current && current.id !== saved.sessionId) { saved.sessionId = current.id; saved.answers = {}; saved.currentIndex = 0; }
         let questionnaire;
         let restored = {};
         let completed = false;
@@ -53,17 +54,14 @@ export function AssessmentProvider({ children }) {
           questionnaire = detail.assessment;
           restored = Object.fromEntries(detail.responses.map((r) => [r.question_id, r.option_id]));
           completed = detail.status === 'completed';
-          if (completed) {
-            const data = await service.getResult(saved.sessionId);
-            if (!cancelled) { setResult(data); saveResultReference(userId, data); setResultError(''); }
-          }
+
         } else {
           questionnaire = await service.getActiveAssessment();
         }
         if (!completed) {
           for (const question of questionnaire.questions) {
             const optionId = saved.answers?.[question.id];
-            if (question.options.some((o) => o.id === optionId)) restored[question.id] = optionId;
+            if (!restored[question.id] && question.options.some((o) => o.id === optionId)) restored[question.id] = optionId;
           }
         }
         if (!cancelled) {
@@ -152,6 +150,7 @@ export function AssessmentProvider({ children }) {
   function goBack() { if (!submitting) setCurrentIndex((index) => Math.max(0, index - 1)); }
   function reset() {
     if (busy.current) return;
+    freshAssessment.current = true;
     clearDraft(userId);
     setSessionId(null); setCurrentIndex(0); setAnswers({}); setAssessmentCompleted(false);
     setAssessment(null); setError(''); setLoading(true);

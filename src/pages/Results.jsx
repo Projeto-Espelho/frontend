@@ -1,3 +1,4 @@
+import AssessmentHistory from '../components/results/AssessmentHistory';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/layout/Header';
 import PageWrapper from '../components/layout/PageWrapper';
@@ -17,7 +18,7 @@ export default function Results() {
     <h1 className="text-2xl font-bold text-gray-900">Seu resultado</h1>
     <p className="text-gray-500 mt-1 mb-6">Confira os traços de personalidade e as competências apresentados pela sua avaliação.</p>
     {resultLoading ? <LoadingState message="Carregando resultado…" /> : resultError ? <ErrorState description={resultError} onRetry={retry} /> : !result ?
-      <EmptyState title="Nenhuma avaliação disponível neste navegador" description="Faça uma avaliação para consultar seu resultado e suas recomendações." actionLabel="Fazer avaliação" onAction={() => navigate('/avaliacao')} /> : <>
+      <EmptyState title="Nenhuma avaliação disponível na sua conta" description="Faça uma avaliação para consultar seu resultado e suas recomendações." actionLabel="Fazer avaliação" onAction={() => navigate('/avaliacao')} /> : <>
         <p className="text-sm text-gray-500">Avaliação concluída em {new Date(result.completed_at).toLocaleDateString('pt-BR')}.</p>
         <section aria-labelledby="traits-heading" className="mt-6 mb-8">
           <h2 id="traits-heading" className="text-lg font-semibold text-gray-900">Traços de personalidade · Big Five</h2>
@@ -47,6 +48,7 @@ export default function Results() {
         </div>}
         <button onClick={() => navigate('/recomendacoes')} className="w-full bg-purple-800 text-white py-4 rounded-xl mb-3">Ver recomendações →</button>
       </>}
+    <AssessmentHistory />
     {!resultLoading && <button onClick={() => { reset(); navigate('/avaliacao'); }} className="w-full border border-gray-200 text-gray-600 py-3 rounded-xl">Fazer nova avaliação</button>}
   </PageWrapper></div>;
 }

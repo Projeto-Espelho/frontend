@@ -69,3 +69,71 @@ Não foi executado um resultado com `items=[]`, um ou dois itens: o catálogo lo
 Todas as operações de validação ficaram em transação local com rollback. A comparação final de todas as tabelas confirmou o banco idêntico ao estado anterior. Nenhum arquivo do backend foi alterado. Sem commit, push ou merge.
 
 Diagnóstico, contratos, inventário, evidências e tabela de situação: [relatório técnico da integração](docs/FRONTEND_INTEGRACAO_BACKEND.md).
+
+## Integração de aprendizagem (03/12/2026)
+
+A navegação **Trilhas** abre `/trilhas`: recomendações contínuas, seis jornadas,
+atividades disponíveis/bloqueadas, revisão, progresso e cobertura distintos,
+avaliações práticas iniciais/finais e evolução em pontos percentuais. A execução
+continua em `/desafio/:attemptId`, com os seis renderizadores existentes.
+
+`/aprendizagem/preferencias` reúne preferências, metas sugeridas e pessoais,
+ajuste/desativação, lembretes internos, conquistas, desafios coletivos,
+indicadores dos últimos 30 dias e pesquisas voluntárias. O reconhecimento público
+exige consentimento e apelido; adesão social e científica têm confirmação explícita.
+Sem estudos ativos, a interface informa a indisponibilidade e não inscreve usuários.
+
+Resultados e avaliações em andamento são recuperados por usuário no servidor.
+O resultado mais recente independe do armazenamento local; a página de resultado
+inclui histórico paginado. Respostas já enviadas ao servidor prevalecem sobre
+rascunhos locais. As recomendações iniciais continuam acessíveis na página anterior.
+
+A política retornada pela API determina mensagens e opções de ação: metas e
+planejamento abrem os controles reais, acompanhamento abre o progresso, colaboração
+abre a participação voluntária e reflexão oferece uma anotação privada não enviada.
+`small_steps` e `structured_guidance` apresentam uma etapa pendente por vez no
+renderizador existente. O grupo de controle recebe a política genérica do servidor;
+o frontend não infere traços, grupos, prioridades ou desbloqueios.
+
+Exposições são enviadas após visibilidade do cartão, e uso após acionamento do
+controle correspondente, com chaves idempotentes distintas. Sessões de interação
+são vinculadas à tentativa; sinais a cada 20 segundos exigem página visível,
+foco e interação recente (45 segundos). Intervalos e duração são validados pelo
+servidor. Falha de telemetria não impede a atividade. Conclusões oferecem avaliação
+opcional de utilidade, clareza, satisfação e relevância, de 1 a 5.
+
+### Arquivos
+
+- `src/services/learningService.js`: acesso pelo cliente autenticado existente.
+- `src/pages/Learning.jsx`: trilhas, recomendações, práticas e evolução.
+- `src/pages/LearningSupport.jsx`: preferências e recursos de acompanhamento/social/pesquisa.
+- `src/components/activities/LearningExperience.jsx`: estratégias, exposições, sinais e experiência.
+- `src/components/results/AssessmentHistory.jsx`: histórico e consulta de resultados.
+- `src/context/AssessmentContext.jsx`: recuperação entre dispositivos.
+- `src/pages/Challenge.jsx`: orientação por etapas e recursos de experiência.
+- `src/pages/Results.jsx`, `src/App.jsx`, `src/components/layout/BottomNav.jsx`: integração nas rotas existentes.
+
+### Validação local
+
+`npm run lint` e `npm run build` aprovados. O build mantém aviso de bundle maior
+que 500 kB; não foram instaladas dependências. Chrome real via protocolo DevTools,
+frontend Vite, FastAPI e PostgreSQL locais foram usados nos scripts temporários
+`/tmp/softskills_ui_validate.mjs`, `/tmp/softskills_ui_flows.mjs` e
+`/tmp/softskills_ui_support.mjs`, sem mocks ou testes permanentes adicionados.
+
+Foram exercitados: recuperação de resultado sem referência local, histórico,
+renderização mobile a 390 px sem overflow, pré-teste, oito atividades (incluindo
+os seis tipos de etapas e cenários ramificados), desbloqueio, pós-teste, evolução,
+avaliação de experiência e indicadores persistidos. Pré-teste 50/100 e pós-teste
+25/100 produziram evolução de −25 pontos percentuais, conforme a API. Também
+passaram salvamento de preferências, política genérica com orientação efetiva por
+etapas, aceitação de meta, consentimento/adesão/saída de desafio e sinais enviados
+após eventos reais de teclado no Chrome, com tempo ativo persistido. Os dados de validação ficam
+em conta identificada `frontend-validation-…@example.com`; nenhum dado existente
+foi removido. O backend permaneceu sem alterações.
+
+Limites: não foi ativado um estudo para testar inscrição/retirada com participantes;
+a interface usa os contratos reais e foi verificado o estado sem estudos ativos.
+Não houve teste longitudinal, carga, auditoria completa de acessibilidade com leitor
+de tela ou validação científica. Para contratos detalhados, consulte
+`../backend/docs/implementation/Backend_Completo.md` e a OpenAPI local.

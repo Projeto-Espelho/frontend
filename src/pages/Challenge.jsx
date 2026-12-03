@@ -1,3 +1,5 @@
+import { learningRequest } from '../services/learningService';
+import LearningExperience from '../components/activities/LearningExperience';
 import { useCallback, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Header from '../components/layout/Header';
@@ -12,6 +14,8 @@ import { stepAvailability, savedStepFeedback } from '../utils/activitySteps';
 
 function AttemptContent({ attemptId }) {
   const navigate = useNavigate();
+  const loadProfile = useCallback(() => learningRequest('/persuasive-profile'), []);
+  const { data: profile } = useRemoteResource(loadProfile);
   const load = useCallback((config) => getAttempt(attemptId, config), [attemptId]);
   const { data: attempt, loading, error, retry, update } = useRemoteResource(load);
   const [pending, setPending] = useState(null);
@@ -42,8 +46,12 @@ function AttemptContent({ attemptId }) {
   const closed = completed || abandoned;
   const availability = stepAvailability(content.steps, attempt.execution_state);
   const visible = availability.filter((row) => row.reachable === true || attempt.execution_state.completed_steps.includes(row.step.id));
+  const guided = profile?.strategies.some(s => ['small_steps', 'structured_guidance'].includes(s.code));
+  const nextStep = visible.find(row => row.available && !attempt.execution_state.completed_steps.includes(row.step.id));
+  const presented = guided ? visible.filter(row => attempt.execution_state.completed_steps.includes(row.step.id) || row === nextStep) : visible;
   const finalStepId = availability.some((row) => row.reachable == null) ? null : visible.at(-1)?.step.id;
   return <>
+    <LearningExperience attemptId={attemptId} completed={completed} closed={closed} />
     <h1 className="text-2xl font-bold text-gray-900">{attempt.activity.title}</h1>
     <p className="text-gray-500 mt-1">{attempt.competency?.name}</p>
     <p className="text-sm text-gray-500 mt-3">Nível {attempt.activity.level}{attempt.activity.difficulty && ` · ${attempt.activity.difficulty}`}{attempt.activity.estimated_minutes != null && ` · ${attempt.activity.estimated_minutes} min estimados`}</p>
@@ -56,7 +64,8 @@ function AttemptContent({ attemptId }) {
     {completed && <div role="status" className="rounded-xl bg-green-50 p-5 mb-5 text-green-800"><h2 className="font-bold">Atividade concluída!</h2><p className="mt-2 text-sm">Sua prática foi registrada. Novas avaliações permitem observar mudanças nas competências.</p><Link to="/progresso" className="inline-block mt-3 underline">Ver meu progresso</Link></div>}
     {abandoned && <div role="status" className="rounded-xl bg-gray-50 p-5 mb-5 text-gray-700">Atividade abandonada. Suas respostas enviadas continuam no histórico. <Link to="/progresso" className="underline">Ver histórico</Link></div>}
     {actionError && <div className="mb-4"><ErrorState title="Não foi possível concluir a ação" description={actionError} onRetry={() => { setActionError(''); retry(); }} /></div>}
-    <div className="space-y-5">{visible.map(({ step, available }, index) => {
+    {guided && !closed && <p className="my-3">Uma etapa por vez: envie sua resposta para abrir o próximo passo.</p>}
+    <div className="space-y-5">{presented.map(({ step, available }, index) => {
       const saved = attempt.execution_state.completed_steps.includes(step.id);
       const messages = saved ? feedback[step.id] ?? savedStepFeedback(step, attempt.execution_state.answers[step.id]) : [];
       return <div key={step.id}>
