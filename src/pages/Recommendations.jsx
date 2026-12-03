@@ -38,7 +38,7 @@ function RecommendationList({ resultId }) {
       {item.reason && <p className="mt-2 text-sm text-gray-700">{item.reason}</p>}
       <p className="mt-3 text-sm text-gray-600">{item.activity.description}</p>
       <p className="mt-3 text-sm text-gray-500">Nível {item.activity.level}{item.activity.difficulty && ` · ${item.activity.difficulty}`}{item.activity.estimated_minutes != null && ` · ${item.activity.estimated_minutes} min`}</p>
-      <button onClick={() => start(item.id)} disabled={Boolean(starting)} className="mt-4 w-full rounded-xl bg-purple-800 py-3 font-medium text-white disabled:opacity-50">{starting === item.id ? 'Iniciando…' : 'Começar atividade'}</button>
+      <button onClick={() => start(item.id)} disabled={Boolean(starting)} className="mt-4 w-full rounded-xl bg-purple-800 py-3 font-medium text-white disabled:opacity-50">{starting === item.id ? 'Iniciando…' : 'Iniciar ou retomar atividade'}</button>
     </article>)}</div>
     <button className="mt-5 text-purple-800" disabled={Boolean(starting)} onClick={retry}>Atualizar recomendações</button>
   </>;

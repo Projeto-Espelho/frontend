@@ -2,10 +2,17 @@ import Header from '../components/layout/Header';
 import CompetencyCard from '../components/home/CompetencyCard';
 import { Link, useNavigate } from 'react-router-dom';
 
+import LoadingState from '../components/common/LoadingState';
+import ErrorState from '../components/common/ErrorState';
+import EmptyState from '../components/common/EmptyState';
+import { getCompetencies } from '../services/competencyService';
+import { useRemoteResource } from '../hooks/useRemoteResource';
 import { COMPETENCIES } from '../data/competencies';
 
 export default function Home() {
   const navigate = useNavigate();
+  const { data, loading, error, retry } = useRemoteResource(getCompetencies);
+  const competencies = data?.filter((competency) => competency.is_active) || [];
 
   return (
     <div className="min-h-screen bg-white">
@@ -36,13 +43,14 @@ export default function Home() {
 
         <section className="mt-12">
           <h2 className="text-sm font-medium text-gray-500 mb-4">
-            As nove competências avaliadas
+            Competências comportamentais
           </h2>
-          <div className="space-y-3">
-            {Object.values(COMPETENCIES).map((c) => (
-              <CompetencyCard key={c.title} {...c} bgColor="bg-purple-50" />
-            ))}
-          </div>
+          {loading ? <LoadingState message="Carregando competências…" /> : error ? <ErrorState description={error} onRetry={retry} /> : !competencies.length ? <EmptyState title="Nenhuma competência disponível no momento" /> : <div className="space-y-3">
+            {competencies.map((competency) => <CompetencyCard key={competency.id}
+              icon={COMPETENCIES[competency.code]?.icon || '◈'} title={competency.name}
+              description={competency.description || COMPETENCIES[competency.code]?.description}
+              bgColor="bg-purple-50" />)}
+          </div>}
         </section>
       </main>
     </div>

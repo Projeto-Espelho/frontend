@@ -1,57 +1,71 @@
 # SoftSkills Lab — Frontend
 
-React + Vite + React Router + Tailwind + Recharts, integrado à API FastAPI oficial. Fluxo: cadastro/login → avaliação dinâmica de 27 questões → resultado com nove competências → recomendações → atividade por etapas → histórico.
+React + Vite + React Router + Tailwind + Recharts, integrado à API FastAPI oficial:
 
-O backend calcula scores, níveis, prioridades, progresso e conclusão. Não há fallback para mocks.
+**Cadastro/login → questionário IPIP → traços Big Five e soft skills → recomendações → atividades por etapas → histórico.**
 
-## Executar
+O contrato atual é Assessment Version 1, 50 perguntas com cinco alternativas, cinco `trait_scores`, seis `scores`, quatro níveis e até três recomendações. Scoring e algoritmo usam `v1`. Perguntas, alternativas, resultados, competências, recomendações e etapas são renderizados a partir da API, sem limitar suas listas no frontend.
 
-Com as dependências instaladas:
+O backend calcula scores, níveis, foco, seleção de atividades, progresso oficial e conclusão. O frontend apresenta os dados e coleta respostas; não normaliza scores nem substitui respostas da API por mocks.
+
+## Executar localmente
+
+Com as dependências já instaladas:
 
 ```bash
 npm run dev
 ```
 
-Use `npm install` apenas quando necessário. Acesse `http://localhost:5173`. `VITE_API_URL`, exemplificado em `.env.example`, configura a única instância Axios; o padrão é `http://localhost:8000`. Para outra API, configure `.env.local` e reinicie o Vite. A origem do frontend precisa estar autorizada no backend.
+O Vite usa `http://localhost:5173`. `VITE_API_URL` configura a instância Axios; o padrão é `http://localhost:8000`. Para outro endereço, configure `.env.local` e reinicie o Vite. A origem do frontend precisa estar autorizada em `CORS_ORIGINS` no backend.
 
-A API deve usar uma base já preparada para a avaliação oficial: Assessment Version 1, 27 questões e nove competências. Consulte a [documentação do backend](../backend/docs/implementation/SoftSkills_Lab_Implementacao.md) para preparar seu ambiente. A integração do frontend não migra nem altera bancos, seeds ou catálogo. A base antiga do protótipo não é compatível com a avaliação oficial.
-
-Neste ambiente local, o banco oficial preparado é `softskills_official_dev`. O `.env` do backend ainda aponta para `softskills`, a base antiga. Em outro terminal, na pasta `backend`, inicie explicitamente:
+O banco local preparado para este contrato é `softskills_ipip_complete_dev`. Na pasta `backend`, inicie explicitamente a API com essa base:
 
 ```bash
-POSTGRES_DB=softskills_official_dev .venv/bin/python -m uvicorn app.main:app --reload --port 8000
+POSTGRES_DB=softskills_ipip_complete_dev .venv/bin/python -m uvicorn app.main:app --reload --port 8000
 ```
 
-Se já houver uma API na porta 8000, encerre-a antes com `Ctrl+C`. Um 409 com detalhe `Official assessment requires exactly the 27 official questions` indica um questionário incompatível no banco consultado; tentar novamente ou limpar o rascunho não corrige o catálogo. Após trocar de banco, entre novamente e cadastre a conta se ela existir apenas na base antiga. A troca não migra nem apaga contas ou histórico.
+A variável vale apenas para esse processo; `.env` não foi alterado. Para preparar outro ambiente, consulte a [documentação do backend](../backend/docs/implementation/SoftSkills_Lab_Implementacao.md). A integração não migra bancos nem modifica catálogo. Se a API apontar para uma definição incompatível, recomeçar o questionário não corrige a configuração do servidor. Contas e referências de outro banco não são transferidas automaticamente.
 
-## Rotas
+## Rotas e contratos
 
 | Rota | Conteúdo | Acesso |
 |---|---|---|
-| `/` | Apresentação das nove competências | Público |
-| `/entrar` | Cadastro e login | Público |
-| `/como-funciona` | Apresentação do fluxo | Público |
-| `/avaliacao` | Questionário e envio de IDs | Autenticado |
-| `/resultado` | Scores e foco retornados pela API | Autenticado |
-| `/recomendacoes` | RecommendationRun real, inclusive estado vazio | Autenticado |
-| `/desafio/:attemptId` | Execução da tentativa, respostas e progresso | Autenticado |
-| `/progresso` | Histórico real de tentativas | Autenticado |
-| `/perfil` | Identidade real e acesso à avaliação | Autenticado |
-| `*` | Página não encontrada | Público |
+| `/` | Competências ativas de `GET /competencies` | Público |
+| `/entrar` | Cadastro/login | Público |
+| `/como-funciona` | Explicação do fluxo | Público |
+| `/avaliacao` | Perguntas/opções da API e envio de IDs | Autenticado |
+| `/resultado` | Seção Big Five separada das soft skills; foco da API | Autenticado |
+| `/recomendacoes` | Itens na ordem recebida e início/retomada | Autenticado |
+| `/desafio/:attemptId` | Conteúdo, respostas, feedback, reflexão e progresso | Autenticado |
+| `/progresso` | Histórico, resumo e atividades distintas por competência | Autenticado |
+| `/perfil` | Identidade e referência da avaliação neste navegador | Autenticado |
 
-## Verificação
+As seis competências oficiais são Comprometimento, Gestão de Tempo, Gestão de Estresse, Comunicação, Motivação e Assertividade. `competencies.js` contém somente metadados visuais opcionais; não define o foco, os níveis nem a lista recebida da API. Traços de personalidade nunca entram no radar ou nas barras das soft skills.
+
+Os seis renderizadores existentes foram preservados: `guided_exercise`, `multiple_choice`, `branching_scenario`, `classification`, `ordering` e `planning`. As submissões usam `{answer, reflection?}`; progresso/status são substituídos pelo retorno do servidor. `requires` serve apenas para visibilidade/habilitação; validação e conclusão continuam no backend. Ao reabrir uma etapa salva, são exibidos os textos de feedback já publicados no conteúdo da API, sem gerar avaliação local.
+
+## Sessão, retomada e limitações
+
+JWT em sessionStorage, ou localStorage com “Lembrar de mim”. O rascunho da avaliação é separado por conta/aba. Expiração involuntária do login preserva esse rascunho para retomar após autenticar; logout explícito o remove. Referências de resultados guardam apenas `{resultId, sessionId}`; os dados são consultados novamente na API. Respostas e progresso das atividades ficam no backend.
+
+Ainda faltam endpoints de última avaliação em andamento, último resultado e histórico de avaliações por usuário. Outro dispositivo ou a perda das referências locais impede recuperação automática da avaliação; o histórico de atividades continua disponível. Recuperação de senha também não está disponível.
+
+Não há trilhas sequenciais completas nem regras de desbloqueio. A interface apresenta o catálogo e as recomendações disponibilizados pela API. A intenção de entregar duas trilhas — Gestão do Tempo e outra ainda não definida — não foi transformada em filtro, quantidade fixa ou nova atividade. A definição pedagógica permanece com a equipe.
+
+## Validação em 02/12/2026
 
 ```bash
 npm run lint
 npm run build
+git -c core.whitespace=cr-at-eol diff --check
 ```
 
-Não foram criados nem executados testes automatizados nesta integração. A validação funcional foi feita na interface com Chrome local e API real. O fluxo ativo dos 5 Porquês usa cinco etapas, e o progresso vem integralmente do backend.
+Lint e build passaram. O build mantém aviso de chunk acima de 500 kB, sem impedir a geração. Não foram criados/modificados testes automatizados nem adicionadas dependências.
 
-## Persistência e limitações
+A interface foi exercitada no Chrome local com API e PostgreSQL reais: cadastro/login, 50 respostas, retomada/401, cinco traços, seis competências, três recomendações, seis tipos de atividades, feedback após recarregar, reflexões, conclusão e abandono. Na passagem contínua final, o histórico temporário tinha oito conclusões e um abandono; seis atividades distintas foram exercitadas, incluindo os três caminhos de um cenário ramificado. Foram verificados erros reais 400/401/404/409 e falha de rede com nova tentativa, além de conta vazia e isolamento entre usuários. Resultados foram inspecionados em 390 e 1280 px.
 
-O JWT permanece em `sessionStorage` ou em `localStorage` com “Lembrar de mim”. A avaliação em andamento usa cache por usuário e por aba. Apenas os identificadores da última avaliação concluída ficam em `softskills:last_result:{user_id}`; os scores são consultados novamente na API. Respostas e progresso de atividades são persistidos exclusivamente no backend.
+Não foi executado um resultado com `items=[]`, um ou dois itens: o catálogo local íntegro produziu três recomendações nos perfis utilizados. Esses estados estão implementados e foram auditados. O modo de conclusão explícita também não estava presente no catálogo real e não foi exercitado. Nenhum retorno foi fabricado para preencher essas lacunas.
 
-Ainda não há endpoint de último resultado/histórico de avaliações. Outro dispositivo ou a limpeza do armazenamento local impedem recuperar automaticamente o resultado, mas não apagam o histórico de atividades. Apenas os 5 Porquês possuem conteúdo ativo; os outros cinco renderizadores seguem o contrato e aguardam atividades publicadas.
+Todas as operações de validação ficaram em transação local com rollback. A comparação final de todas as tabelas confirmou o banco idêntico ao estado anterior. Nenhum arquivo do backend foi alterado. Sem commit, push ou merge.
 
-Arquitetura, contratos, alterações, validações e pendências: [relatório completo da integração](docs/FRONTEND_INTEGRACAO_BACKEND.md).
+Diagnóstico, contratos, inventário, evidências e tabela de situação: [relatório técnico da integração](docs/FRONTEND_INTEGRACAO_BACKEND.md).

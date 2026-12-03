@@ -91,7 +91,7 @@ export function AssessmentProvider({ children }) {
   const currentQuestion = questions[currentIndex];
   const isLastQuestion = currentIndex === questions.length - 1;
   function selectAnswer(optionId) {
-    if (submitting || !currentQuestion) return;
+    if (submitting || assessmentCompleted || !currentQuestion?.options.some((option) => option.id === optionId)) return;
     setAnswers((previous) => ({ ...previous, [currentQuestion.id]: optionId }));
     setError('');
   }
@@ -128,7 +128,15 @@ export function AssessmentProvider({ children }) {
       const responses = Object.entries(answers).map(([question_id, option_id]) => ({ question_id, option_id }));
       if (responses.length) await service.submitResponses(id, responses);
       if (!alive.current) return false;
-      if (isLastQuestion) return acceptResult(await service.completeAssessment(id));
+      if (isLastQuestion) {
+        const missing = questions.findIndex((question) => question.is_required && !question.options.some((option) => option.id === answers[question.id]));
+        if (missing !== -1) {
+          setCurrentIndex(missing);
+          setError('Responda todas as perguntas obrigatórias antes de concluir.');
+          return false;
+        }
+        return acceptResult(await service.completeAssessment(id));
+      }
       setCurrentIndex((index) => index + 1);
       return false;
     } catch (failure) {
@@ -154,7 +162,7 @@ export function AssessmentProvider({ children }) {
 
   return <AssessmentContext.Provider value={{
     currentQuestion, currentIndex, totalQuestions: questions.length,
-    progress: questions.length ? Math.round(((currentIndex + 1) / questions.length) * 100) : 0,
+    progress: questions.length ? Math.round((questions.filter((question) => question.options.some((option) => option.id === answers[question.id])).length / questions.length) * 100) : 0,
     isLastQuestion, answers, selectedOption: answers[currentQuestion?.id] || null,
     selectAnswer, goNext, goBack, reset, retry, result, resultId: result?.id || null,
     assessmentCompleted, loading, resultLoading, submitting, error, resultError,

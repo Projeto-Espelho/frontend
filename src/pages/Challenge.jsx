@@ -8,7 +8,7 @@ import ActivityStepRenderer from '../components/activities/ActivityStepRenderer'
 import { getAttempt, submitStep, completeActivity, abandonActivity } from '../services/activityService';
 import { apiErrorMessage, getToken } from '../services/api';
 import { useRemoteResource } from '../hooks/useRemoteResource';
-import { stepAvailability } from '../utils/activitySteps';
+import { stepAvailability, savedStepFeedback } from '../utils/activitySteps';
 
 function AttemptContent({ attemptId }) {
   const navigate = useNavigate();
@@ -25,6 +25,7 @@ function AttemptContent({ attemptId }) {
     const token = getToken();
     try {
       const data = await operation();
+      if (token !== getToken()) return;
       update(data.attempt || data);
       if (data.step_id) setFeedback((previous) => ({ ...previous, [data.step_id]: data.feedback }));
       setConfirmAbandon(false);
@@ -47,6 +48,7 @@ function AttemptContent({ attemptId }) {
     <p className="text-gray-500 mt-1">{attempt.competency?.name}</p>
     <p className="text-sm text-gray-500 mt-3">Nível {attempt.activity.level}{attempt.activity.difficulty && ` · ${attempt.activity.difficulty}`}{attempt.activity.estimated_minutes != null && ` · ${attempt.activity.estimated_minutes} min estimados`}</p>
     <p className="text-gray-700 whitespace-pre-wrap my-5">{content.introduction}</p>
+    {attempt.activity.instructions && <p className="text-sm text-gray-500 whitespace-pre-wrap mb-5">{attempt.activity.instructions}</p>}
     <div className="mb-6">
       <p className="text-sm text-gray-700 mb-2">Progresso: {attempt.progress_percent}%</p>
       <div role="progressbar" aria-label="Progresso da atividade" aria-valuemin={0} aria-valuemax={100} aria-valuenow={attempt.progress_percent} className="h-2 rounded-full bg-gray-100 overflow-hidden"><div className="h-full bg-purple-600 transition-all" style={{ width: `${attempt.progress_percent}%` }} /></div>
@@ -54,12 +56,13 @@ function AttemptContent({ attemptId }) {
     {completed && <div role="status" className="rounded-xl bg-green-50 p-5 mb-5 text-green-800"><h2 className="font-bold">Atividade concluída!</h2><p className="mt-2 text-sm">Sua prática foi registrada. Novas avaliações permitem observar mudanças nas competências.</p><Link to="/progresso" className="inline-block mt-3 underline">Ver meu progresso</Link></div>}
     {abandoned && <div role="status" className="rounded-xl bg-gray-50 p-5 mb-5 text-gray-700">Atividade abandonada. Suas respostas enviadas continuam no histórico. <Link to="/progresso" className="underline">Ver histórico</Link></div>}
     {actionError && <div className="mb-4"><ErrorState title="Não foi possível concluir a ação" description={actionError} onRetry={() => { setActionError(''); retry(); }} /></div>}
-    <div className="space-y-5">{visible.map(({ step, available }) => {
+    <div className="space-y-5">{visible.map(({ step, available }, index) => {
       const saved = attempt.execution_state.completed_steps.includes(step.id);
+      const messages = saved ? feedback[step.id] ?? savedStepFeedback(step, attempt.execution_state.answers[step.id]) : [];
       return <div key={step.id}>
-        <ActivityStepRenderer key={`${step.id}:${saved ? 'saved' : 'draft'}`} step={step} number={content.steps.indexOf(step) + 1} answer={attempt.execution_state.answers[step.id]} reflection={attempt.execution_state.reflections[step.id]} reflectionPrompt={step.id === finalStepId ? content.final_reflection : null} completed={saved} disabled={Boolean(pending) || closed || !available} sending={pending === step.id} onSubmit={(stepId, data) => act(stepId, () => submitStep(attemptId, stepId, data))} />
+        <ActivityStepRenderer key={`${step.id}:${saved ? 'saved' : 'draft'}`} step={step} number={index + 1} answer={attempt.execution_state.answers[step.id]} reflection={attempt.execution_state.reflections[step.id]} reflectionPrompt={step.id === finalStepId ? content.final_reflection : null} completed={saved} disabled={Boolean(pending) || closed || !available} sending={pending === step.id} onSubmit={(stepId, data) => act(stepId, () => submitStep(attemptId, stepId, data))} />
         {!saved && !closed && !available && <p className="text-sm text-gray-500 mt-2">Conclua as etapas obrigatórias anteriores para continuar.</p>}
-        {feedback[step.id]?.length > 0 && <div role="status" className="mt-3 rounded-xl bg-purple-50 p-4 text-sm text-purple-800">{feedback[step.id].map((message, index) => <p key={index} className="whitespace-pre-wrap">{message}</p>)}</div>}
+        {messages.length > 0 && <div role="status" className="mt-3 rounded-xl bg-purple-50 p-4 text-sm text-purple-800">{messages.map((message, index) => <p key={index} className="whitespace-pre-wrap">{message}</p>)}</div>}
       </div>;
     })}</div>
     {!closed && <p className="text-xs text-gray-500 mt-5">As respostas são salvas ao enviar cada etapa. Textos ainda não enviados não são preservados ao sair.</p>}

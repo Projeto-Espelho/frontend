@@ -46,7 +46,7 @@ export default function Assessment() {
           <span>Pergunta {currentIndex + 1} de {totalQuestions}</span>
           <span>{progress}%</span>
         </div>
-        <div className="w-full h-2 bg-gray-100 rounded-full mb-8">
+        <div role="progressbar" aria-label="Perguntas respondidas" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="w-full h-2 bg-gray-100 rounded-full mb-8">
           <div
             className="h-2 bg-purple-800 rounded-full transition-all"
             style={{ width: `${progress}%` }}
@@ -63,6 +63,7 @@ export default function Assessment() {
             return (
               <button
                 key={option.id}
+                aria-pressed={isSelected}
                 onClick={() => selectAnswer(option.id)}
                 disabled={submitting}
                 className={`w-full flex items-center gap-3 text-left border rounded-xl px-4 py-3 transition ${

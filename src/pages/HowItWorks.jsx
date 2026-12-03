@@ -4,8 +4,8 @@ import PageWrapper from '../components/layout/PageWrapper';
 import Button from '../components/common/Button';
 
 const STEPS = [
-  ['1', 'Avaliação', 'Responda perguntas baseadas em situações reais do dia a dia.'],
-  ['2', 'Diagnóstico', 'Analisamos suas respostas e identificamos seus pontos fortes e oportunidades de melhoria.'],
+  ['1', 'Avaliação', 'Responda às afirmações do questionário sobre como você costuma agir.'],
+  ['2', 'Resultado', 'Consulte seus traços de personalidade e suas competências comportamentais em seções separadas.'],
   ['3', 'Recomendações', 'Indicamos atividades personalizadas para desenvolver as habilidades que você precisa.'],
   ['4', 'Prática', 'Você realiza os desafios e aplica os aprendizados na prática.'],
   ['5', 'Evolução', 'Acompanhe suas práticas e faça novas avaliações para observar mudanças nas competências.'],
@@ -20,7 +20,7 @@ export default function HowItWorks() {
       <PageWrapper>
         <h1 className="text-2xl font-bold text-gray-900">Como funciona?</h1>
         <p className="text-gray-500 mt-1 mb-8">
-          Nossa plataforma segue 5 passos para apoiar seu desenvolvimento.
+          Nossa plataforma segue {STEPS.length} passos para apoiar seu desenvolvimento.
         </p>
 
         <ol className="space-y-3">

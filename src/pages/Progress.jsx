@@ -19,6 +19,13 @@ export default function Progress() {
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">{[
         [history.summary.total_started, 'Práticas iniciadas'], [history.summary.total_completed, 'Concluídas'], [`${history.summary.completion_percentage.toLocaleString('pt-BR')}%`, 'Conclusão das práticas'],
       ].map(([value, label]) => <div key={label} className="rounded-xl bg-gray-50 p-4 text-center"><b className="text-xl text-gray-900">{value}</b><p className="text-sm text-gray-500 mt-1">{label}</p></div>)}</div>
+      {history.competencies.length > 0 && <section aria-labelledby="competency-progress" className="mb-7">
+        <h2 id="competency-progress" className="font-semibold text-gray-900 mb-3">Práticas por competência</h2>
+        <div className="grid gap-3 sm:grid-cols-2">{history.competencies.map((competency) => <div key={competency.id} className="rounded-xl border border-gray-100 p-4">
+          <h3 className="text-sm font-medium text-gray-800">{competency.name}</h3>
+          <p className="mt-1 text-sm text-gray-500">{competency.completed_activities} {competency.completed_activities === 1 ? 'atividade distinta concluída' : 'atividades distintas concluídas'}</p>
+        </div>)}</div>
+      </section>}
       {!total && <EmptyState title="Nenhuma prática registrada ainda" description="Inicie uma atividade a partir das suas recomendações. Seu histórico ficará disponível aqui." />}
       {groups.map(([key, title]) => history[key].length > 0 && <section key={key} className="mb-7">
         <h2 className="font-semibold text-gray-900 mb-3">{title}</h2>
