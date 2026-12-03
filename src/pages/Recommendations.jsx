@@ -32,13 +32,13 @@ function RecommendationList({ resultId }) {
   if (!run.items.length) return <EmptyState title="Nenhuma atividade disponível para esta avaliação" description="Ainda não há uma atividade disponível para o seu nível nas competências priorizadas." actionLabel="Ver meu progresso" onAction={() => navigate('/progresso')} />;
   return <>
     {actionError && <ErrorState title="Não foi possível iniciar a atividade" description={actionError} />}
-    <div className="space-y-4 mt-4">{run.items.map((item) => <article key={item.id} className="rounded-2xl border border-purple-200 bg-purple-50 p-5">
+    <div className="space-y-4 mt-4">{run.items.map((item) => <article key={item.id} className="ss-card p-5">
       <p className="text-sm font-medium text-purple-800">Prioridade {item.priority} · {item.competency.name}</p>
       <h2 className="mt-2 text-lg font-bold text-gray-900">{item.activity.title}</h2>
       {item.reason && <p className="mt-2 text-sm text-gray-700">{item.reason}</p>}
       <p className="mt-3 text-sm text-gray-600">{item.activity.description}</p>
       <p className="mt-3 text-sm text-gray-500">Nível {item.activity.level}{item.activity.difficulty && ` · ${item.activity.difficulty}`}{item.activity.estimated_minutes != null && ` · ${item.activity.estimated_minutes} min`}</p>
-      <button onClick={() => start(item.id)} disabled={Boolean(starting)} className="mt-4 w-full rounded-xl bg-purple-800 py-3 font-medium text-white disabled:opacity-50">{starting === item.id ? 'Iniciando…' : 'Iniciar ou retomar atividade'}</button>
+      <button onClick={() => start(item.id)} disabled={Boolean(starting)} className="ss-action ss-action-primary mt-4 w-full">{starting === item.id ? 'Iniciando…' : 'Iniciar ou retomar atividade'}</button>
     </article>)}</div>
     <button className="mt-5 text-purple-800" disabled={Boolean(starting)} onClick={retry}>Atualizar recomendações</button>
   </>;
@@ -46,8 +46,8 @@ function RecommendationList({ resultId }) {
 export default function Recommendations() {
   const navigate = useNavigate();
   const { resultId, resultLoading, resultError, retry } = useAssessment();
-  return <div className="min-h-screen bg-white"><Header /><PageWrapper>
-    <h1 className="text-2xl font-bold text-gray-900">Atividades recomendadas para você</h1>
+  return <div className="ss-page"><Header /><PageWrapper>
+    <h1 className="ss-title">Atividades recomendadas para você</h1>
     <p className="text-gray-500 mt-1 mb-6">Práticas selecionadas a partir do seu resultado e das atividades disponíveis.</p>
     {resultLoading ? <LoadingState message="Carregando sua avaliação…" /> : resultError ? <ErrorState description={resultError} onRetry={retry} /> : resultId ? <RecommendationList key={resultId} resultId={resultId} /> : <EmptyState title="Nenhuma avaliação disponível neste navegador" description="Conclua uma avaliação para consultar suas recomendações." actionLabel="Fazer avaliação" onAction={() => navigate('/avaliacao')} />}
   </PageWrapper></div>;

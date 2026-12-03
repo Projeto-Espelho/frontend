@@ -15,17 +15,17 @@ export default function HowItWorks() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="ss-page">
       <Header />
       <PageWrapper>
-        <h1 className="text-2xl font-bold text-gray-900">Como funciona?</h1>
+        <h1 className="ss-title">Como funciona?</h1>
         <p className="text-gray-500 mt-1 mb-8">
           Nossa plataforma segue {STEPS.length} passos para apoiar seu desenvolvimento.
         </p>
 
         <ol className="space-y-3">
           {STEPS.map(([number, title, description]) => (
-            <li key={number} className="flex gap-4 border border-gray-200 rounded-xl p-4">
+            <li key={number} className="ss-card flex gap-4 p-5">
               <span
                 aria-hidden="true"
                 className="w-7 h-7 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center font-semibold text-sm shrink-0"

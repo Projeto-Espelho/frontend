@@ -6,10 +6,10 @@ export default function CompetencyRadar({ results }) {
   return <div className="hidden sm:block w-full h-80" aria-hidden="true">
     <ResponsiveContainer width="100%" height={320}>
       <RadarChart data={data} outerRadius="65%">
-        <PolarGrid />
+        <PolarGrid stroke="var(--ss-border)" />
         <PolarAngleAxis dataKey="subject" tick={{ fontSize: 11, fill: 'currentColor' }} />
         <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
-        <Radar dataKey="value" stroke="#6b21a8" fill="#6b21a8" fillOpacity={0.3} isAnimationActive={false} />
+        <Radar dataKey="value" stroke="var(--ss-chart-accent)" fill="var(--ss-chart-accent)" fillOpacity={0.3} isAnimationActive={false} />
       </RadarChart>
     </ResponsiveContainer>
   </div>;

@@ -164,6 +164,7 @@ export function AssessmentProvider({ children }) {
     progress: questions.length ? Math.round((questions.filter((question) => question.options.some((option) => option.id === answers[question.id])).length / questions.length) * 100) : 0,
     isLastQuestion, answers, selectedOption: answers[currentQuestion?.id] || null,
     selectAnswer, goNext, goBack, reset, retry, result, resultId: result?.id || null,
+    hasAssessmentInProgress: !assessmentCompleted && Boolean(sessionId || Object.keys(answers).length),
     assessmentCompleted, loading, resultLoading, submitting, error, resultError,
   }}>{children}</AssessmentContext.Provider>;
 }
