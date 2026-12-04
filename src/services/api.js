@@ -36,6 +36,7 @@ api.interceptors.response.use((response) => response, (error) => {
 });
 
 export function apiErrorMessage(error) {
+  if (error.userMessage) return error.userMessage;
   if (!error.response) return 'Não foi possível conectar à API. Verifique sua conexão e tente novamente.';
   const status = error.response.status;
   const detail = error.response.data?.detail;
@@ -44,15 +45,29 @@ export function apiErrorMessage(error) {
     'Invalid email or password': 'E-mail ou senha incorretos.',
     'Email already registered': 'Este e-mail já está cadastrado.',
     'No published assessment available': 'Nenhuma avaliação está disponível no momento.',
-    'Assessment is not the official version; run the official seed on a clean database': unavailableAssessment,
-    'Official assessment requires exactly the 27 official questions': unavailableAssessment,
-    'Official assessment questions must be active and required': unavailableAssessment,
-    'Official assessment questions require exactly four options with values 0..3': unavailableAssessment,
-    'Official assessment requires exactly one competency per question': unavailableAssessment,
-    'Invalid Official assessment competency association, weight or reverse scoring': unavailableAssessment,
-    'Official assessment requires three questions for each of the nine competencies': unavailableAssessment,
-    'Result does not match the official assessment': 'Este resultado pertence a uma avaliação incompatível com a versão atual. Faça uma nova avaliação.',
-    'All 27 required questions must be answered': 'Responda todas as perguntas obrigatórias.',
+    'Unsupported assessment version; use the official IPIP seed on a clean database': unavailableAssessment,
+    'Official assessment requires the 50 active, required IPIP questions in official order and version': unavailableAssessment,
+    'Official assessment requires exactly the five IPIP traits': unavailableAssessment,
+    'Official assessment requires exactly one trait association per question': unavailableAssessment,
+    'Official assessment requires exactly 250 distinct options belonging to its questions': unavailableAssessment,
+    'Official question trait or weight is invalid': unavailableAssessment,
+    'Official assessment requires five options with values and sort orders exactly 1..5': unavailableAssessment,
+    'Official assessment requires ten questions per trait': unavailableAssessment,
+    'Official assessment requires exactly the six final soft skills': unavailableAssessment,
+    'Unsupported result scoring version': 'Este resultado não é compatível com a versão atual. Faça uma nova avaliação.',
+    'Result requires the six official competency scores': 'O resultado recebido está incompleto. O responsável pelo ambiente precisa verificar as competências da avaliação.',
+    'Result requires the five official trait scores': 'O resultado recebido está incompleto. O responsável pelo ambiente precisa verificar os traços da avaliação.',
+    'All 50 distinct IPIP questions must be answered': 'Responda todas as perguntas obrigatórias.',
+    'Duplicate question in responses': 'Uma pergunta foi enviada mais de uma vez. Atualize a avaliação e tente novamente.',
+    'Question does not belong to this assessment version': unavailableAssessment,
+    'Option does not belong to question': 'A opção não corresponde a esta pergunta. Atualize a avaliação e escolha novamente.',
+    'Activity definition does not match this attempt; publish a new activity version': 'O conteúdo desta atividade mudou e não corresponde à tentativa salva. O responsável pelo ambiente precisa verificar a versão da atividade.',
+    'Activity content is invalid or incomplete': 'O conteúdo desta atividade está indisponível. Tente outra recomendação ou avise o responsável pelo ambiente.',
+    'Activity is not ready for structured execution': 'Esta atividade ainda não está disponível para execução.',
+    'Unknown option for this step': 'Selecione uma opção disponível nesta etapa.',
+    'Answer type does not match this step': 'O formato da resposta não corresponde à etapa. Atualize a atividade.',
+    'Ordering must include every option exactly once': 'Organize todos os itens, sem repetir ou omitir nenhum.',
+    'Every item must reference a valid category or planning slot': 'Associe cada item a uma categoria ou período disponível.',
     'Assessment session is not in progress': 'Esta avaliação já foi encerrada. Atualize a página para consultar o resultado.',
     'Complete earlier required steps first': 'Conclua as etapas obrigatórias anteriores antes de continuar.',
     'Step dependencies have not been satisfied': 'Esta etapa ainda não está disponível. Atualize a atividade.',
