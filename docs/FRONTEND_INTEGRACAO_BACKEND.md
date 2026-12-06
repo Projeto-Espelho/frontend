@@ -106,7 +106,7 @@ Itens, categorias, slots, alternativas e IDs vêm do conteúdo real. Texto é li
 
 A reflexão final é opcional e enviada junto à última etapa alcançável, usando `reflection` no contrato existente. Não há edição posterior ou endpoint separado. O catálogo atual usa required_steps; concluir a última etapa faz o servidor devolver completed/100%. O suporte preexistente a explicit foi mantido.
 
-Após recarregar, o feedback é recuperado a partir dos textos do conteúdo e da opção já salva. Nenhuma mensagem é gerada ou inferida a partir do texto livre. Essa apresentação depende de o backend preservar a versão/conteúdo da tentativa, como previsto pelo contrato. Erros de divergência de conteúdo enviados pelo servidor têm tradução específica.
+Após recarregar, o feedback de etapas concluídas é recuperado a partir dos textos do conteúdo e da opção já salva. O feedback de avaliação retornado pela API também é exibido imediatamente; se a resposta aberta for reprovada, a etapa permanece disponível para nova tentativa e a mensagem não é persistida após recarregar. Nenhuma mensagem é gerada ou inferida localmente a partir do texto livre. A apresentação do feedback salvo depende de o backend preservar a versão/conteúdo da tentativa, como previsto pelo contrato. Erros de divergência de conteúdo enviados pelo servidor têm tradução específica.
 
 | Armazenamento | Uso |
 |---|---|

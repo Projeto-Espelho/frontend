@@ -74,7 +74,7 @@ function AttemptContent({ attemptId, returnTo }) {
     {actionError && <div className="mb-4"><ErrorState title="Não foi possível concluir a ação" description={actionError} onRetry={() => { setActionError(''); retry(); }} /></div>}
     <div className="space-y-5">{presented.map(({ step, available }, index) => {
       const saved = attempt.execution_state.completed_steps.includes(step.id);
-      const messages = saved ? feedback[step.id] ?? savedStepFeedback(step, attempt.execution_state.answers[step.id]) : [];
+      const messages = feedback[step.id] ?? (saved ? savedStepFeedback(step, attempt.execution_state.answers[step.id]) : []);
       return <div key={step.id}>
         <StrategySurface profile={profile} codes={!closed && guided && !saved && available ? guideCodes : []} observeSelector="[data-strategy-anchor]">
           {recordUse => <>
