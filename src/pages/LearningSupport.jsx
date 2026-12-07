@@ -100,7 +100,7 @@ export default function LearningSupport() {
   const achievements = data?.['learning-achievements'].filter(a => a.presentation_enabled) ?? [];
   return <div className="ls-page"><Header /><PageWrapper className="ls-content">
     <div className="ls-hero">
-      <Link to="/trilhas" className="ls-back">← Voltar às trilhas</Link>
+      <Link to="/trilha" className="ls-back">← Voltar às trilhas</Link>
       <p className="ls-eyebrow">Minha aprendizagem</p>
       <h1>Seu desenvolvimento</h1>
       <p>Organize suas metas, acompanhe suas conquistas e ajuste a experiência ao seu ritmo.</p>
@@ -134,7 +134,7 @@ export default function LearningSupport() {
       </Section>
       <Section id="lembretes" number="03" title="Lembretes" description="Sugestões para retomar seu desenvolvimento quando for conveniente.">
         {!reminders.length && <Empty>Nenhum lembrete disponível.</Empty>}
-        {reminders.map(r => <article key={r.id} className="ls-item"><p>{r.message}</p><div className="ls-actions"><Link className="ls-button ls-button-secondary" to="/trilhas">Abrir trilhas</Link>{['read','dismiss'].map(action => <button disabled={pending || loading || (action === 'read' && Boolean(r.read_at))} className="ls-button ls-button-quiet" key={action} onClick={() => act(`/learning-reminders/${r.id}`, { action }, 'patch')}>{action === 'read' ? (r.read_at ? 'Lido' : 'Marcar como lido') : 'Dispensar'}</button>)}</div></article>)}
+        {reminders.map(r => <article key={r.id} className="ls-item"><p>{r.message}</p><div className="ls-actions"><Link className="ls-button ls-button-secondary" to="/trilha">Abrir trilhas</Link>{['read','dismiss'].map(action => <button disabled={pending || loading || (action === 'read' && Boolean(r.read_at))} className="ls-button ls-button-quiet" key={action} onClick={() => act(`/learning-reminders/${r.id}`, { action }, 'patch')}>{action === 'read' ? (r.read_at ? 'Lido' : 'Marcar como lido') : 'Dispensar'}</button>)}</div></article>)}
       </Section>
       <Section id="conquistas" number="04" title="Conquistas" description="Reconheça sua participação e os objetivos que você já alcançou.">
         {!achievements.length && <Empty>Nenhuma conquista disponível para exibição.</Empty>}

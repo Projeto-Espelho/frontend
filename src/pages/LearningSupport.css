@@ -1,7 +1,8 @@
 /* Shared palette and layout: styles/design-system.css. */
 .ls-page { min-height: 100vh; background: var(--ss-bg); color: var(--ss-text); }
 .ls-hero { margin-bottom: 28px; }
-.ls-back { display: inline-flex; color: var(--ls-accent-text); font-size: .875rem; font-weight: 600; margin-bottom: 24px; }
+.ls-back { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 8px 14px; border: 1px solid var(--ss-accent-border); border-radius: 9px; background: var(--ss-accent-soft); color: var(--ls-accent-text); font-size: .84rem; font-weight: 650; text-decoration: none; margin-bottom: 24px; transition: border-color .15s, background-color .15s; }
+.ls-back:hover { border-color: var(--ls-focus); background: var(--ls-card); }
 .ls-eyebrow { color: var(--ls-accent-text); font-size: .75rem; text-transform: uppercase; letter-spacing: .09em; font-weight: 700; }
 .ls-hero h1 { font-size: clamp(1.65rem, 5vw, 2rem); line-height: 1.2; font-weight: 700; margin: 7px 0 9px; }
 .ls-hero > p:last-of-type { color: var(--ls-muted); font-size: .925rem; line-height: 1.55; }

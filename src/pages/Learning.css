@@ -8,6 +8,8 @@
 .lp-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin-top: 16px; }
 .lp-path-card { display: flex; flex-direction: column; gap: 14px; padding: 19px; border: 1px solid var(--ls-border); border-radius: 16px; background: var(--ls-card); min-width: 0; color: var(--ls-text); text-decoration: none; }
 .lp-path-card:hover { border-color: var(--ls-focus); }
+.lp-path-card.is-recommended { border-color: var(--ls-focus); background: color-mix(in srgb, var(--ls-accent-soft) 28%, var(--ls-card)); }
+.lp-recommended-activity { margin-top: 10px; padding: 8px 10px; border-radius: 9px; background: var(--ls-accent-soft); color: var(--ls-accent-text) !important; font-size: .78rem !important; }
 .lp-card-top { display: flex; gap: 8px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
 .lp-icon { display: inline-grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px; border-radius: 12px; color: var(--ls-accent-text); background: var(--ls-accent-soft); }
 .lp-path-card h3 { font-size: 1.04rem; font-weight: 700; margin-bottom: 5px; overflow-wrap: anywhere; }
@@ -33,7 +35,7 @@
 .lp-node.is-ready { background: var(--ls-accent-soft); color: var(--ls-accent-text); border-color: var(--ls-focus); }
 .lp-node.is-completed { background: var(--ls-success-bg); color: var(--ls-success); }
 .lp-stage-card { padding: 16px; background: var(--ls-card); border: 1px solid var(--ls-border); border-radius: 13px; min-width: 0; }
-.lp-stage-card.is-recommended { border-color: var(--ls-focus); }
+.lp-stage-card.is-recommended { border-width: 2px; border-color: var(--ls-focus); background: color-mix(in srgb, var(--ls-accent-soft) 22%, var(--ls-card)); }
 .lp-kicker, .lp-state { color: var(--ls-muted); font-size: .73rem; font-weight: 600; }
 .lp-stage-card h3 { font-size: .98rem; line-height: 1.4; font-weight: 700; margin: 7px 0 4px; }
 .lp-stage-card p { font-size: .82rem; color: var(--ls-muted); line-height: 1.5; }

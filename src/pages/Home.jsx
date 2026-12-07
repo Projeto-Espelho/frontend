@@ -22,11 +22,11 @@ export default function Home() {
   const canResume = !assessmentError && hasAssessmentInProgress;
   const cannotDetermine = user && !canResume && !result && (assessmentError || resultError || assessmentCompleted);
   const action = checking || cannotDetermine ? null : !user
-    ? { to: '/avaliacao', label: 'Iniciar avaliação' }
+    ? { to: '/entrar?modo=cadastro', state: { register: true, from: '/avaliacao' }, label: 'Iniciar avaliação' }
     : canResume
       ? { to: '/avaliacao', label: 'Continuar avaliação' }
       : result
-        ? { to: '/trilhas', label: 'Continuar desenvolvimento' }
+        ? { to: '/trilha', label: 'Continuar desenvolvimento' }
         : { to: '/avaliacao', label: 'Iniciar avaliação' };
 
   return (
@@ -50,7 +50,7 @@ export default function Home() {
           {checking ? <p className="text-sm text-gray-500" role="status">Carregando sua jornada…</p>
             : cannotDetermine ? <ErrorState title="Não foi possível recuperar sua avaliação" description={resultError || assessmentError || 'Tente recuperar seu resultado novamente.'} onRetry={retryAssessment} />
             : <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-              <Link to={action.to} className="ss-action ss-action-primary w-full sm:w-auto sm:min-w-60">{action.label} →</Link>
+              <Link to={action.to} state={action.state} className="ss-action ss-action-primary w-full sm:w-auto sm:min-w-60">{action.label} →</Link>
               {!user && <p className="text-sm text-gray-500 text-center">
                 Já tem conta? <Link to="/entrar" className="text-purple-800 font-medium">Entrar</Link>
               </p>}

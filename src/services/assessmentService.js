@@ -6,6 +6,10 @@ export const getAssessment = (sessionId) => api.get(`/assessments/${sessionId}`)
 export const submitResponses = (sessionId, responses) => api.post(`/assessments/${sessionId}/responses`, { responses }).then(({ data }) => data);
 export const completeAssessment = (sessionId) => api.post(`/assessments/${sessionId}/complete`).then(({ data }) => requireResult(data));
 export const getResult = (sessionId) => api.get(`/assessments/${sessionId}/result`).then(({ data }) => requireResult(data));
+export const getLatestResult = () => api.get('/assessments/latest-result').then(({ data }) => data || null).catch((error) => {
+  if (error.response?.status === 404) return null;
+  throw error;
+});
 
 function requireResult(data) {
   if (!Array.isArray(data?.trait_scores) || !data.trait_scores.length || !Array.isArray(data.scores) || !data.scores.some((score) => score.competency_id === data.focus_competency_id)) {

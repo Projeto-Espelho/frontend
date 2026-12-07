@@ -4,7 +4,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 const items = [
   { to: '/', icon: 'home', label: 'Início' },
   { to: '/resultado', icon: 'chart', label: 'Resultado' },
-  { to: '/trilhas', icon: 'target', label: 'Trilhas' },
+  { to: '/trilha', icon: 'target', label: 'Trilhas' },
   { to: '/progresso', icon: 'progress', label: 'Progresso' },
   { to: '/perfil', icon: 'user', label: 'Perfil' },
 ];

@@ -24,6 +24,6 @@ export function stepAvailability(steps, executionState) {
 // No grading, generated feedback or evaluation of free text occurs here.
 export function savedStepFeedback(step, answer) {
   if (!answer) return [];
-  const selected = step.options.find((option) => option.id === answer.option_id);
-  return [step.feedback, selected?.feedback].filter(Boolean);
+  const selected = step.options?.find((option) => option.id === answer.option_id);
+  return [...new Set([step.feedback, selected?.feedback].filter(Boolean))];
 }

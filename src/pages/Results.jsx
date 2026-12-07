@@ -46,7 +46,7 @@ export default function Results() {
           <h2 className="font-semibold text-gray-900 mt-1">{focus.name}</h2>
           <p className="text-sm text-gray-600 mt-1">Foco identificado nesta avaliação. A prática não altera as pontuações deste resultado.</p>
         </div>}
-        <button onClick={() => navigate('/recomendacoes')} className="ss-action ss-action-primary w-full mb-3">Ver recomendações →</button>
+        <button onClick={() => navigate('/trilha')} className="ss-action ss-action-primary w-full mb-3">Ir para minha trilha →</button>
       </>}
     <AssessmentHistory />
     {!resultLoading && <button onClick={() => { reset(); navigate('/avaliacao'); }} className="ss-action ss-action-secondary w-full">Fazer nova avaliação</button>}

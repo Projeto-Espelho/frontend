@@ -3,7 +3,7 @@ import { AssessmentContext } from '../hooks/useAssessment';
 import { useAuth } from '../hooks/useAuth';
 import { api, apiErrorMessage } from '../services/api';
 import * as service from '../services/assessmentService';
-import { readDraft, saveDraft, clearDraft, saveResultReference, clearResultReference } from '../utils/assessmentStorage';
+import { readDraft, saveDraft, clearDraft, saveResultReference, clearResultReference, orderQuestions } from '../utils/assessmentStorage';
 
 export function AssessmentProvider({ children }) {
   const { user } = useAuth();
@@ -12,6 +12,7 @@ export function AssessmentProvider({ children }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState({});
   const [assessment, setAssessment] = useState(null);
+  const [questionOrder, setQuestionOrder] = useState([]);
   const [result, setResult] = useState(null);
   const [assessmentCompleted, setAssessmentCompleted] = useState(false);
   const [loading, setLoading] = useState(Boolean(userId));
@@ -45,7 +46,7 @@ export function AssessmentProvider({ children }) {
     async function restoreAssessment() {
       try {
         const current = freshAssessment.current ? null : (await api.get('/assessments/current')).data;
-        if (current && current.id !== saved.sessionId) { saved.sessionId = current.id; saved.answers = {}; saved.currentIndex = 0; }
+        if (current && current.id !== saved.sessionId) { saved.sessionId = current.id; saved.answers = {}; saved.currentIndex = 0; saved.questionOrder = null; }
         let questionnaire;
         let restored = {};
         let completed = false;
@@ -58,6 +59,8 @@ export function AssessmentProvider({ children }) {
         } else {
           questionnaire = await service.getActiveAssessment();
         }
+        const ordered = orderQuestions(questionnaire.questions, saved.questionOrder);
+        questionnaire = { ...questionnaire, questions: ordered.questions };
         if (!completed) {
           for (const question of questionnaire.questions) {
             const optionId = saved.answers?.[question.id];
@@ -66,6 +69,7 @@ export function AssessmentProvider({ children }) {
         }
         if (!cancelled) {
           setAssessment(questionnaire);
+          setQuestionOrder(ordered.order);
           setSessionId(saved.sessionId || null);
           setAnswers(restored);
           const index = Number.isInteger(saved.currentIndex) ? saved.currentIndex : 0;
@@ -82,8 +86,8 @@ export function AssessmentProvider({ children }) {
   }, [userId, reload]);
 
   useEffect(() => {
-    if (userId && !loading && assessment) saveDraft(userId, { sessionId, currentIndex, answers });
-  }, [userId, loading, assessment, sessionId, currentIndex, answers]);
+    if (userId && !loading && assessment) saveDraft(userId, { sessionId, currentIndex, answers, questionOrder });
+  }, [userId, loading, assessment, sessionId, currentIndex, answers, questionOrder]);
 
   const questions = assessment?.questions || [];
   const currentQuestion = questions[currentIndex];
@@ -113,12 +117,15 @@ export function AssessmentProvider({ children }) {
         if (!alive.current) return false;
         id = data.id;
         setSessionId(id);
-        saveDraft(userId, { sessionId: id, currentIndex, answers });
+        saveDraft(userId, { sessionId: id, currentIndex, answers, questionOrder });
         if (data.assessment_version_id !== assessment.id) {
           const detail = await service.getAssessment(id);
           if (!alive.current) return false;
-          setAssessment(detail.assessment); setAnswers({}); setCurrentIndex(0);
-          saveDraft(userId, { sessionId: id, currentIndex: 0, answers: {} });
+          const ordered = orderQuestions(detail.assessment.questions, null);
+          setAssessment({ ...detail.assessment, questions: ordered.questions });
+          setQuestionOrder(ordered.order);
+          setAnswers({}); setCurrentIndex(0);
+          saveDraft(userId, { sessionId: id, currentIndex: 0, answers: {}, questionOrder: ordered.order });
           setError('A avaliação foi atualizada. Responda a versão disponível agora.');
           return false;
         }
@@ -152,7 +159,7 @@ export function AssessmentProvider({ children }) {
     if (busy.current) return;
     freshAssessment.current = true;
     clearDraft(userId);
-    setSessionId(null); setCurrentIndex(0); setAnswers({}); setAssessmentCompleted(false);
+    setSessionId(null); setCurrentIndex(0); setAnswers({}); setQuestionOrder([]); setAssessmentCompleted(false);
     setAssessment(null); setError(''); setLoading(true);
     setReload((value) => value + 1);
     // Keep the last completed result: a new assessment is a separate session.

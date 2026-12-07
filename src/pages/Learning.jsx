@@ -15,7 +15,7 @@ import './Learning.css';
 const pathStates = { not_started: 'Não iniciada', in_progress: 'Em andamento', completed: 'Concluída' };
 const levelNames = { 1: 'Inicial', 2: 'Em desenvolvimento', 3: 'Intermediário', 4: 'Avançado' };
 const activityStates = { locked: 'Bloqueada', completed: 'Concluída', in_progress: 'Em andamento', available: 'Disponível', unavailable: 'Indisponível' };
-const pathUrl = id => `/trilhas/${id}`;
+const pathUrl = id => `/trilha/${id}`;
 const practicalUrl = (id, phase) => `${pathUrl(id)}/avaliacao/${phase}`;
 const evolutionUrl = id => `/progresso/evolucao/${id}`;
 const loadPaths = () => request('/learning-paths');
@@ -38,11 +38,15 @@ function Meter({ value, label }) {
 function AssessmentPrompt() {
   return <div className="lp-panel lp-callout"><div><h2>Conheça seu perfil primeiro</h2><p>Responda ao questionário de personalidade para receber uma jornada recomendada.</p></div><Link className="ls-button" to="/avaliacao">Fazer avaliação</Link></div>;
 }
-function PathCard({ path, priority }) {
+function PathCard({ path, priority, recommendation }) {
   const activities = path.activities ?? [];
-  return <Link className="lp-path-card" to={pathUrl(path.id)}>
+  return <Link className={`lp-path-card${priority ? ' is-recommended' : ''}`} to={pathUrl(path.id)}>
     <div className="lp-card-top"><PathIcon name={path.name}/>{priority && <span className="ls-tag">Recomendada</span>}</div>
-    <div><h3>{path.name}</h3><p>{path.objective}</p></div>
+    <div>
+      <h3>{path.name}</h3>
+      <p>{path.objective}</p>
+      {recommendation && <p className="lp-recommended-activity"><strong>Em destaque:</strong> {recommendation.title} · Nível {recommendation.level}{levelNames[recommendation.level] ? ` (${levelNames[recommendation.level]})` : ''}</p>}
+    </div>
     <div className="lp-card-bottom"><div className="lp-meta"><span>{activities.length} {activities.length === 1 ? 'atividade' : 'atividades'}</span><span>{pathStates[path.state] || 'Não iniciada'}</span></div><Meter value={path.journey_progress} label="Jornada recomendada"/><div className="lp-card-action"><span>{path.state === 'completed' ? 'Revisar trilha' : path.state === 'in_progress' ? 'Continuar trilha' : 'Acessar trilha'}</span><Glyph name="arrow" size={18}/></div></div>
   </Link>;
 }
@@ -50,16 +54,32 @@ export default function Learning() {
   const paths = useRemoteResource(loadPaths);
   const recommendations = useRemoteResource(loadRecommendations);
   const profile = useRemoteResource(loadProfile);
-  const priorities = new Set(recommendations.data?.items?.map(r => r.path_id) ?? []);
+  const recItems = recommendations.data?.items ?? [];
+  const recommendationsByPath = new Map();
+  for (const item of recItems) {
+    if (!recommendationsByPath.has(item.path_id)) recommendationsByPath.set(item.path_id, item);
+  }
+  const allPaths = paths.data ?? [];
+  const recommendedPaths = allPaths
+    .filter(p => recommendationsByPath.has(p.id))
+    .sort((a, b) => recommendationsByPath.get(a.id).priority - recommendationsByPath.get(b.id).priority);
+  const otherPaths = allPaths.filter(p => !recommendationsByPath.has(p.id));
   const explore = ['scenario_variety', 'moderate_variety', 'challenge_incentives', 'gradual_challenge'].filter(code => profile.data?.strategies?.some(s => s.code === code));
   return <Frame><div className="ls-hero"><p className="ls-eyebrow">Desenvolvimento</p><h1>Minhas trilhas</h1><p>Escolha uma competência e avance passo a passo.</p><div className="ls-shortcuts"><Link to="/">Próximas ações</Link><Link to="/aprendizagem/preferencias">Recursos e preferências</Link></div></div>
     {recommendations.data?.state === 'assessment_required' && <AssessmentPrompt/>}
     {recommendations.error && <p className="lp-muted" role="status">Não foi possível atualizar as recomendações. <button className="lp-text-link" onClick={recommendations.retry}>Tentar novamente</button></p>}
     {recommendations.data?.state === 'completed' && <p className="lp-note">Você concluiu suas jornadas recomendadas. As práticas continuam disponíveis para revisão.</p>}
-    <section id="catalogo-trilhas" className="lp-section"><h2>Todas as competências</h2>
-      {explore.length > 0 && recommendations.data?.state !== 'assessment_required' && <StrategySurface profile={profile.data} codes={explore} className="lp-muted">Explore outras competências e escolha as práticas que estão disponíveis para você.</StrategySurface>}
-      {paths.loading && !paths.data ? <LoadingState/> : paths.error ? <ErrorState description={paths.error} onRetry={paths.retry}/> : paths.data?.length ? <div className="lp-grid">{paths.data.map(p => <PathCard key={p.id} path={p} priority={priorities.has(p.id)}/>)}</div> : <p className="ls-empty">Nenhuma trilha disponível no momento.</p>}
-    </section>
+    {paths.loading && !paths.data ? <section className="lp-section"><LoadingState/></section> : paths.error ? <section className="lp-section"><ErrorState description={paths.error} onRetry={paths.retry}/></section> : !allPaths.length ? <section className="lp-section"><p className="ls-empty">Nenhuma trilha disponível no momento.</p></section> : <>
+      {recommendedPaths.length > 0 && <section id="trilhas-recomendadas" className="lp-section">
+        <h2>Recomendado para você</h2>
+        <div className="lp-grid">{recommendedPaths.map(p => <PathCard key={p.id} path={p} priority recommendation={recommendationsByPath.get(p.id)}/>)}</div>
+      </section>}
+      <section id="catalogo-trilhas" className="lp-section">
+        <h2>{recommendedPaths.length > 0 ? 'Outras competências' : 'Todas as competências'}</h2>
+        {explore.length > 0 && recommendations.data?.state !== 'assessment_required' && <StrategySurface profile={profile.data} codes={explore} className="lp-muted">Explore outras competências e escolha as práticas que estão disponíveis para você.</StrategySurface>}
+        <div className="lp-grid">{(recommendedPaths.length > 0 ? otherPaths : allPaths).map(p => <PathCard key={p.id} path={p} priority={false}/>)}</div>
+      </section>
+    </>}
   </Frame>;
 }
 
@@ -96,7 +116,7 @@ function PathDetail({ pathId }) {
   const p = path.data;
   const rec = recommendations.data?.items?.find(r => r.path_id === pathId);
   const requiresAssessment = p?.assessment_required || recommendations.data?.state === 'assessment_required';
-  return <Frame back="/trilhas">{path.loading && !p ? <LoadingState/> : path.error ? <ErrorState description={path.error} onRetry={path.retry}/> : p && <>
+  return <Frame back="/trilha">{path.loading && !p ? <LoadingState/> : path.error ? <ErrorState description={path.error} onRetry={path.retry}/> : p && <>
     <div className="ls-hero lp-detail-hero"><PathIcon name={p.name}/><p className="ls-eyebrow">Trilha de aprendizagem</p><h1>{p.name}</h1><p>{p.objective}</p></div>
     {requiresAssessment ? <AssessmentPrompt/> : <>
       <div className="lp-panel lp-summary"><div className="lp-stage-head"><h2>Seu progresso</h2><span className="ls-tag">{pathStates[p.state] || 'Não iniciada'}</span></div><Meter value={p.journey_progress} label="Jornada recomendada"/><p className="lp-muted">{p.entry_level ? `Ponto de entrada recomendado: nível ${p.entry_level}. ` : ''}As práticas de níveis anteriores são opcionais.</p><div className="lp-coverage"><span>Atividades de toda a trilha</span><strong>{p.catalog_coverage ?? '—'}%</strong></div><Link className="lp-text-link" to={evolutionUrl(pathId)}>Ver resultados e evolução →</Link></div>
@@ -106,7 +126,7 @@ function PathDetail({ pathId }) {
         {practical.loading && !practical.data && <p role="status" className="lp-muted">Carregando avaliações…</p>}
         <div className="lp-timeline">
           {practical.data && !practical.error && <PracticalTile pathId={pathId} phase="initial" {...practical.data}/>}
-          {(p.activities ?? []).map(a => <ActivityTile key={a.item_id} activity={a} start={start} pending={pending || path.loading} recommended={rec?.activity_id === a.activity_id}/>)}
+          {(p.activities ?? []).map(a => <ActivityTile key={a.item_id} activity={a} start={start} pending={pending || path.loading} recommended={rec?.activity_id === a.activity_id || (!rec && p.next_activity_id === a.activity_id && a.state !== 'completed')}/>)}
           {practical.data && !practical.error && <PracticalTile pathId={pathId} phase="final" {...practical.data}/>}
         </div>
       </section>
