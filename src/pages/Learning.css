@@ -78,3 +78,11 @@
   .lp-stage-card { padding: 13px; }
 }
 
+
+.lp-score-card { position: relative; cursor: default; }
+.lp-score-card:has(.lp-card-link) { cursor: pointer; transition: border-color .15s ease, background-color .15s ease; }
+.lp-score-card:has(.lp-card-link):hover { border-color: var(--ls-accent-text); }
+.lp-card-link { color: var(--ls-accent-text); font-size: .85rem; font-weight: 650; text-decoration: none; }
+.lp-card-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.lp-card-link:focus-visible { outline: none; }
+.lp-score-card:has(.lp-card-link:focus-visible) { outline: 2px solid var(--ls-accent-text); outline-offset: 2px; }
