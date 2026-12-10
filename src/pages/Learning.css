@@ -77,3 +77,4 @@
   .lp-stage:not(:last-child)::before { left: 15px; top: 31px; }
   .lp-stage-card { padding: 13px; }
 }
+
