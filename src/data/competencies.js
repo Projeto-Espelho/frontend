@@ -1,12 +1,9 @@
-// Presentation only. Scores, names in results, levels and priorities come from the API.
+// Optional presentation metadata only. Membership, names, scores and levels come from the API.
 export const COMPETENCIES = {
-  criatividade: { title: 'Criatividade, Originalidade e Iniciativa', shortLabel: 'Criatividade', icon: '💡', description: 'Explore ideias, tome iniciativas e experimente possibilidades.' },
-  resolucao: { title: 'Resolução de Problemas Complexos', shortLabel: 'Resolução', icon: '🧩', description: 'Analise desafios e explore caminhos para resolvê-los.' },
-  critico: { title: 'Pensamento Crítico e Inovação', shortLabel: 'Pens. crítico', icon: '🧠', description: 'Questione informações e examine evidências.' },
-  gestao_tempo: { title: 'Gestão de Tempo', shortLabel: 'Tempo', icon: '🕒', description: 'Organize prioridades, prazos e compromissos.' },
-  gestao_estresse: { title: 'Gestão de Estresse', shortLabel: 'Estresse', icon: '🌿', description: 'Reconheça tensões e explore formas de lidar com elas.' },
-  lideranca: { title: 'Liderança', shortLabel: 'Liderança', icon: '🧭', description: 'Coordene responsabilidades e apoie decisões em grupo.' },
-  comunicacao: { title: 'Comunicação', shortLabel: 'Comunicação', icon: '💬', description: 'Expresse ideias com clareza e pratique a escuta.' },
-  motivacao: { title: 'Motivação', shortLabel: 'Motivação', icon: '🎯', description: 'Defina objetivos e construa um ritmo sustentável.' },
-  assertividade: { title: 'Assertividade', shortLabel: 'Assertividade', icon: '🤝', description: 'Comunique opiniões e limites com respeito.' },
+  comprometimento: { id: 'comprometimento', title: 'Comprometimento', shortLabel: 'Compromisso', icon: '🤝', iconBg: 'bg-blue-50', barColor: 'bg-blue-400', description: 'Responsabilidade, constância e cumprimento do que foi combinado.' },
+  gestao_tempo: { id: 'gestao_tempo', title: 'Gestão de Tempo', shortLabel: 'Gestão de Tempo', icon: '⏰', iconBg: 'bg-cyan-50', barColor: 'bg-cyan-400', description: 'Organização, priorização e uso planejado do tempo.' },
+  gestao_estresse: { id: 'gestao_estresse', title: 'Gestão de Estresse', shortLabel: 'Gestão de Estresse', icon: '🌿', iconBg: 'bg-purple-50', barColor: 'bg-purple-400', description: 'Organização do dia a dia sob pressão e equilíbrio diante de demandas.' },
+  comunicacao: { id: 'comunicacao', title: 'Comunicação', shortLabel: 'Comunicação', icon: '💬', iconBg: 'bg-yellow-50', barColor: 'bg-yellow-400', description: 'Clareza, escuta e troca eficaz com outras pessoas.' },
+  motivacao: { id: 'motivacao', title: 'Motivação', shortLabel: 'Motivação', icon: '🔥', iconBg: 'bg-orange-50', barColor: 'bg-orange-400', description: 'Energia, iniciativa e persistência em direção a objetivos.' },
+  assertividade: { id: 'assertividade', title: 'Assertividade', shortLabel: 'Assertividade', icon: '🎯', iconBg: 'bg-green-50', barColor: 'bg-green-400', description: 'Expressar opiniões e limites com respeito e firmeza.' },
 };

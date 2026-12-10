@@ -1,15 +1,40 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
+import { useTheme } from '../../hooks/useTheme';
 
-export default function Header({ compact = false }) {
+function ThemeSwitch() {
+  const { isDark, toggle } = useTheme();
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={isDark}
+      aria-label={isDark ? 'Ativar modo claro' : 'Ativar modo escuro'}
+      title={isDark ? 'Modo escuro ativado' : 'Modo claro ativado'}
+      onClick={toggle}
+      className="ss-theme-switch"
+    >
+      <span aria-hidden="true" className="ss-theme-switch-label">{isDark ? 'Escuro' : 'Claro'}</span>
+      <span aria-hidden="true" className="ss-theme-switch-track">
+        <span className="ss-theme-switch-thumb">{isDark ? '☾' : '☀'}</span>
+      </span>
+    </button>
+  );
+}
+
+export default function Header() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   return (
-    <header className={`flex items-center w-full py-4 border-b border-gray-100 mx-auto ${compact ? 'max-w-md px-5' : 'max-w-3xl px-8'}`}>
-      <span className="text-purple-800 font-bold text-lg">◈</span>
-      <span className="font-semibold text-gray-800 ml-2">SoftSkills Lab</span>
-      {user ? <button onClick={() => { logout(); navigate('/entrar', { replace: true }); }} className="ml-auto text-sm text-purple-800">Sair</button>
-        : <Link to="/entrar" className="ml-auto text-sm text-purple-800">Entrar</Link>}
+    <header className="ss-container ss-header">
+      <div className="ss-header-inner">
+        <Link to="/" className="ss-brand"><span aria-hidden="true" className="ss-brand-mark">◈</span><span>SoftSkills Lab</span></Link>
+        <div className="ss-header-controls">
+          <ThemeSwitch />
+          {user ? <button onClick={() => { logout(); navigate('/entrar', { replace: true }); }} className="ss-header-action">Sair</button>
+            : <Link to="/entrar" className="ss-header-action">Entrar</Link>}
+        </div>
+      </div>
     </header>
   );
 }

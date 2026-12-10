@@ -22,3 +22,28 @@ export function saveResultReference(userId, result) {
 export function clearResultReference(userId) {
   try { localStorage.removeItem(resultKey(userId)); } catch { /* Optional cache. */ }
 }
+
+export function orderQuestions(questions, savedOrder) {
+  if (!Array.isArray(questions) || !questions.length) return { questions: [], order: [] };
+  const byId = new Map(questions.map((question) => [question.id, question]));
+  if (
+    Array.isArray(savedOrder) &&
+    savedOrder.length === questions.length &&
+    new Set(savedOrder).size === questions.length &&
+    savedOrder.every((id) => byId.has(id))
+  ) {
+    return {
+      questions: savedOrder.map((id) => byId.get(id)),
+      order: savedOrder,
+    };
+  }
+  const shuffled = [...questions];
+  for (let i = shuffled.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return {
+    questions: shuffled,
+    order: shuffled.map((question) => question.id),
+  };
+}

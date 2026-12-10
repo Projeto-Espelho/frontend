@@ -24,7 +24,7 @@ export function AuthProvider({ children }) {
     }
     function expired() {
       cancelled = true;
-      clearDraft(currentUser.current?.id);
+      // Preserve this tab's account-scoped draft so login can resume the assessment.
       currentUser.current = null;
       setUser(null);
       setLoading(false);

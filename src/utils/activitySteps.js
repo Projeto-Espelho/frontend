@@ -19,3 +19,11 @@ export function stepAvailability(steps, executionState) {
     return { step, reachable: reachable[step.id], available };
   });
 }
+
+// Re-display only feedback authored in the API content for an already persisted answer.
+// No grading, generated feedback or evaluation of free text occurs here.
+export function savedStepFeedback(step, answer) {
+  if (!answer) return [];
+  const selected = step.options?.find((option) => option.id === answer.option_id);
+  return [...new Set([step.feedback, selected?.feedback].filter(Boolean))];
+}

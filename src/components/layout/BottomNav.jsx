@@ -1,18 +1,19 @@
+import Glyph from '../common/Glyph';
 import { NavLink, useLocation } from 'react-router-dom';
 
 const items = [
-  { to: '/', icon: '🏠', label: 'Início' },
-  { to: '/resultado', icon: '📊', label: 'Resultado' },
-  { to: '/recomendacoes', icon: '🎯', label: 'Atividades' },
-  { to: '/progresso', icon: '📈', label: 'Progresso' },
-  { to: '/perfil', icon: '◉', label: 'Perfil' },
+  { to: '/', icon: 'home', label: 'Início' },
+  { to: '/resultado', icon: 'chart', label: 'Resultado' },
+  { to: '/trilha', icon: 'target', label: 'Trilhas' },
+  { to: '/progresso', icon: 'progress', label: 'Progresso' },
+  { to: '/perfil', icon: 'user', label: 'Perfil' },
 ];
 export default function BottomNav() {
   const { pathname } = useLocation();
   if (pathname === '/entrar') return null;
-  return <nav aria-label="Navegação principal" className="fixed bottom-0 inset-x-0 z-20 bg-white border-t border-slate-200 pb-[env(safe-area-inset-bottom)]">
-    <ul className="max-w-md mx-auto flex">{items.map(({ to, label, icon }) => <li key={to} className="flex-1">
-      <NavLink to={to} end={to === '/'} className={({ isActive }) => `flex flex-col items-center gap-0.5 py-3 text-xs ${isActive ? 'text-purple-700 font-semibold' : 'text-slate-500'}`}><span aria-hidden="true">{icon}</span>{label}</NavLink>
+  return <nav aria-label="Navegação principal" className="ss-nav">
+    <ul className="ss-container ss-nav-list">{items.map(({ to, label, icon }) => <li key={to} className="flex-1">
+      <NavLink to={to} end={to === '/'} className={({ isActive }) => `ss-nav-link${isActive ? ' is-active' : ''}`}><Glyph name={icon} size={20}/>{label}</NavLink>
     </li>)}</ul>
   </nav>;
 }

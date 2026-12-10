@@ -1,7 +1,7 @@
 const variants = {
-  primary: 'bg-purple-700 text-white hover:bg-purple-800 disabled:bg-purple-300',
-  secondary: 'bg-white text-purple-800 border border-purple-200 hover:bg-purple-50',
-  ghost: 'bg-transparent text-slate-600 hover:bg-slate-100',
+  primary: 'ss-action-primary',
+  secondary: 'ss-action-secondary',
+  ghost: 'ss-action-ghost',
 };
 
 export default function Button({
@@ -14,7 +14,7 @@ export default function Button({
   return (
     <button
       type="button"
-      className={`${fullWidth ? 'w-full' : ''} py-4 px-5 rounded-xl font-semibold transition-colors disabled:cursor-not-allowed ${variants[variant]} ${className}`}
+      className={`${fullWidth ? 'w-full' : ''} ss-action ${variants[variant]} ${className}`}
       {...props}
     >
       {children}
