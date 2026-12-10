@@ -63,7 +63,6 @@ function AttemptContent({ attemptId, returnTo }) {
   const guided = guideCodes.length > 0;
   const monitorCodes = strategies.filter(s => s.code === 'self_monitoring').map(s => s.code);
   const feedbackStrategy = strategies.find(s => s.code.includes('feedback') && s.message);
-  const lastSavedStepId = visible.filter(row => attempt.execution_state.completed_steps.includes(row.step.id)).at(-1)?.step.id;
   const recognitionCodes = strategies.filter(s => s.code === 'recognition').map(s => s.code);
   const reflectionCodes = strategies.filter(s => s.code === 'private_reflection').map(s => s.code);
   const nextStep = visible.find(row => row.available && !attempt.execution_state.completed_steps.includes(row.step.id));
@@ -101,7 +100,7 @@ function AttemptContent({ attemptId, returnTo }) {
         {messages.length > 0 && <div role="status" className={`mt-3 rounded-xl p-4 text-sm ${failedAttempt ? 'bg-amber-50 border border-amber-600/30 text-amber-700' : 'bg-purple-50 text-purple-800'}`}>
           {failedAttempt && <p className="font-semibold mb-2">Sua resposta ainda precisa de ajustes. Leia o feedback e envie novamente.</p>}
           <div className="space-y-2">{messages.map((message, msgIndex) => <p key={msgIndex} className="whitespace-pre-wrap">{message}</p>)}</div>
-          {!failedAttempt && !abandoned && feedbackStrategy && step.id === lastSavedStepId && <StrategySurface profile={profile} codes={[feedbackStrategy.code]} className="mt-3 border-t border-purple-200 pt-3 text-sm">{feedbackStrategy.message}</StrategySurface>}
+          {!failedAttempt && !abandoned && feedbackStrategy && step.id === finalStepId && <StrategySurface profile={profile} codes={[feedbackStrategy.code]} className="mt-3 border-t border-purple-200 pt-3 text-sm">{feedbackStrategy.message}</StrategySurface>}
         </div>}
       </div>;
     })}</div>
